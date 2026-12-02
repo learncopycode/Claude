@@ -1,0 +1,645 @@
+<title>Qard Quest</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: mobile-first app shell — sticky header with time controls, single scrolling column, bottom tab bar; widens to a 2-col grid on desktop */
+:root{
+  --bg:#F3F5F1; --surface:#FFFFFF; --sunk:#E9EEEA; --ink:#13201D; --muted:#5A6A65; --line:#D9E1DC;
+  --primary:#0E5A4E; --primary-ink:#FFFFFF; --primary-soft:#DCEDE8;
+  --gold:#B9842A; --gold-soft:#F4E8CC; --good:#2E7D4F; --warn:#A86A12; --bad:#B4443A;
+  --f-display:"Sora",ui-sans-serif,system-ui,sans-serif; --f-body:"Inter",ui-sans-serif,system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --r:14px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0C1412; --surface:#14201C; --sunk:#0F1916; --ink:#E7EEEA; --muted:#93A49E; --line:#263530;
+  --primary:#55B8A3; --primary-ink:#06211B; --primary-soft:#173A33;
+  --gold:#E0B15A; --gold-soft:#3A2F17; --good:#5DBB84; --warn:#E3A548; --bad:#E07A6E; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0C1412; --surface:#14201C; --sunk:#0F1916; --ink:#E7EEEA; --muted:#93A49E; --line:#263530;
+  --primary:#55B8A3; --primary-ink:#06211B; --primary-soft:#173A33;
+  --gold:#E0B15A; --gold-soft:#3A2F17; --good:#5DBB84; --warn:#E3A548; --bad:#E07A6E; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--f-body);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--primary)}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;letter-spacing:-.01em}
+h2{font-size:1.25rem}h3{font-size:1.02rem}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.mono{font-family:var(--f-mono);font-size:.8em}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.small{font-size:.85rem}
+.eyebrow{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+
+/* header */
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--primary);color:var(--primary-ink);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:10px}
+header.top::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.12;background:currentColor;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M20 4l4.7 7.3L33 9.4l-1.9 8.3L36 20l-4.9 2.3 1.9 8.3-8.3-1.9L20 36l-4.7-7.3L7 30.6l1.9-8.3L4 20l4.9-2.3L7 9.4l8.3 1.9z' fill='none' stroke='black' stroke-width='1'/%3E%3C/svg%3E") 0 0/40px 40px;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M20 4l4.7 7.3L33 9.4l-1.9 8.3L36 20l-4.9 2.3 1.9 8.3-8.3-1.9L20 36l-4.7-7.3L7 30.6l1.9-8.3L4 20l4.9-2.3L7 9.4l8.3 1.9z' fill='none' stroke='black' stroke-width='1'/%3E%3C/svg%3E") 0 0/40px 40px}
+.top-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:1100px;margin:0 auto;position:relative;z-index:1}
+.brand{font-family:var(--f-display);font-weight:700;font-size:1.15rem;display:flex;align-items:center;gap:8px;margin-right:auto}
+.brand svg{width:26px;height:26px}
+.lvl-chip{display:flex;align-items:center;gap:8px;background:color-mix(in srgb,var(--primary-ink) 14%,transparent);border-radius:99px;padding:4px 10px 4px 6px;font-size:.82rem;font-weight:600}
+.lvl-chip .dot{width:22px;height:22px;border-radius:50%;background:var(--gold);display:grid;place-items:center;color:#1b1406;font-size:.72rem;font-weight:700}
+.timebar{display:flex;align-items:center;gap:6px;font-size:.8rem;flex-wrap:wrap}
+.timebar .date{font-family:var(--f-mono);background:color-mix(in srgb,var(--primary-ink) 14%,transparent);padding:3px 8px;border-radius:6px}
+.timebar button{border:1px solid color-mix(in srgb,var(--primary-ink) 35%,transparent);background:transparent;color:inherit;border-radius:6px;padding:3px 8px;font-size:.78rem}
+.timebar button:hover{background:color-mix(in srgb,var(--primary-ink) 14%,transparent)}
+
+main{max-width:1100px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 110px;display:grid;gap:16px}
+.grid2{display:grid;gap:16px;grid-template-columns:1fr}
+@media(min-width:860px){.grid2{grid-template-columns:1.2fr 1fr}}
+.grid2>*{min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:12px;min-width:0}
+.card.flat{background:transparent;border:0;padding:0}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row.between{justify-content:space-between}
+.stack{display:grid;gap:10px}
+
+/* buttons */
+.btn{border:0;border-radius:10px;padding:10px 16px;font-weight:600;background:var(--primary);color:var(--primary-ink)}
+.btn:hover{filter:brightness(1.06)}
+.btn.gold{background:var(--gold);color:#1b1406}
+.btn.ghost{background:transparent;color:var(--primary);border:1px solid var(--line)}
+.btn.sm{padding:6px 12px;font-size:.85rem;border-radius:8px}
+.btn[disabled]{opacity:.45;cursor:not-allowed;filter:none}
+
+/* hero */
+.hero{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;display:grid;gap:14px;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(1.4rem,3.8vw,2rem);line-height:1.15;max-width:22ch}
+.hero .xpbar{height:10px;background:var(--sunk);border-radius:99px;overflow:hidden}
+.hero .xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--primary),var(--gold));border-radius:99px;transition:width .6s}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:620px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.stat{background:var(--sunk);border-radius:10px;padding:10px 12px}
+.stat b{display:block;font-family:var(--f-display);font-size:1.25rem;font-variant-numeric:tabular-nums}
+.stat span{font-size:.75rem;color:var(--muted)}
+
+/* quests */
+.quest{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.quest:first-of-type{border-top:0}
+.quest .ic{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--primary-soft);color:var(--primary)}
+.quest.done .ic{background:var(--gold-soft);color:var(--gold)}
+.quest .ic svg{width:20px;height:20px}
+.prog{height:6px;background:var(--sunk);border-radius:99px;overflow:hidden;margin-top:6px}
+.prog i{display:block;height:100%;background:var(--primary);border-radius:99px}
+.quest.done .prog i{background:var(--gold)}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:.72rem;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--sunk);color:var(--muted);white-space:nowrap}
+.pill.good{background:color-mix(in srgb,var(--good) 16%,transparent);color:var(--good)}
+.pill.warn{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+.pill.bad{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
+.pill.pri{background:var(--primary-soft);color:var(--primary)}
+.pill.gold{background:var(--gold-soft);color:var(--gold)}
+
+/* feed */
+.feed{display:grid;gap:0}
+.feed .ev{display:grid;grid-template-columns:auto 1fr auto;gap:10px;padding:8px 0;border-top:1px solid var(--line);align-items:start;font-size:.88rem}
+.feed .ev:first-child{border-top:0}
+.tag{font-family:var(--f-mono);font-size:.68rem;padding:2px 6px;border-radius:5px;font-weight:500;background:var(--sunk);color:var(--muted)}
+.tag.DONATE{background:var(--gold-soft);color:var(--gold)}
+.tag.LEND{background:var(--primary-soft);color:var(--primary)}
+.tag.REPAY{background:color-mix(in srgb,var(--good) 16%,transparent);color:var(--good)}
+.tag.SADAQAH,.tag.SPONSOR{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+.tag.RETURN{background:var(--sunk);color:var(--ink)}
+
+/* journey */
+.journey{display:grid;gap:0;position:relative;padding-left:22px}
+.journey::before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.jstep{position:relative;padding:6px 0 10px}
+.jstep::before{content:"";position:absolute;left:-20px;top:11px;width:12px;height:12px;border-radius:50%;background:var(--surface);border:2px solid var(--primary)}
+.jstep.DONATE::before{border-color:var(--gold);background:var(--gold)}
+.jstep.REPAY::before{border-color:var(--good)}
+.jstep.SADAQAH::before,.jstep.RETURN::before{border-color:var(--warn);background:var(--warn)}
+.jstep .round{font-size:.7rem;color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.splitbar{display:flex;height:16px;border-radius:6px;overflow:hidden;background:var(--sunk)}
+.splitbar i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.8rem}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:.8rem;min-width:620px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:600;color:var(--muted);background:var(--sunk);font-size:.72rem;text-transform:uppercase;letter-spacing:.05em}
+tr:last-child td{border-bottom:0}
+
+/* students */
+.slist{display:grid;gap:10px}
+.scard{display:grid;grid-template-columns:44px 1fr;gap:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.scard>div{min-width:0}
+.avatar{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-family:var(--f-display);font-weight:700;color:#fff;font-size:.95rem}
+
+/* orphans */
+.ogrid{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:700px){.ogrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ocard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:grid}
+.ocard .photo{aspect-ratio:16/8;max-width:100%;position:relative;display:grid;place-items:end start;padding:12px}
+.ocard .photo svg.bgp{position:absolute;inset:0;width:100%;height:100%}
+.ocard .photo .nm{position:relative;background:var(--surface);color:var(--ink);border-radius:8px;padding:4px 10px;font-family:var(--f-display);font-weight:600;font-size:.95rem}
+.ocard .body{padding:14px;display:grid;gap:10px}
+.update{display:grid;grid-template-columns:64px 1fr;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.update .thumb{width:64px;height:64px;border-radius:8px;overflow:hidden}
+.update .thumb svg{width:100%;height:100%;display:block}
+
+/* forms */
+label.f{display:grid;gap:4px;font-size:.85rem;font-weight:500}
+input[type=text],input[type=number],select,textarea{width:100%;background:var(--sunk);border:1px solid var(--line);border-radius:9px;padding:9px 11px}
+textarea{min-height:72px;resize:vertical}
+.fgrid{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:560px){.fgrid{grid-template-columns:1fr 1fr}}
+.fgrid>.full{grid-column:1/-1}
+.methods{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.method{border:1.5px solid var(--line);border-radius:10px;padding:10px;display:grid;gap:2px;text-align:left;background:var(--surface)}
+.method b{font-size:.88rem}.method span{font-size:.74rem;color:var(--muted)}
+.method[aria-pressed=true]{border-color:var(--primary);background:var(--primary-soft)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--surface);border-radius:99px;padding:6px 14px;font-weight:600;font-size:.88rem;font-variant-numeric:tabular-nums}
+.chip[aria-pressed=true]{border-color:var(--gold);background:var(--gold-soft);color:var(--ink)}
+.check{display:grid;grid-template-columns:20px 1fr;gap:8px;font-size:.85rem;align-items:start}
+.check input{margin-top:3px}
+.note{background:var(--gold-soft);border-radius:10px;padding:10px 12px;font-size:.84rem}
+
+/* badges */
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.badge{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:4px;justify-items:center;text-align:center;background:var(--surface)}
+.badge .medal{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--sunk);color:var(--muted)}
+.badge .medal svg{width:22px;height:22px}
+.badge.on .medal{background:var(--gold);color:#1b1406;box-shadow:0 0 0 4px var(--gold-soft)}
+.badge:not(.on){opacity:.6}
+.badge b{font-size:.82rem}.badge span{font-size:.72rem;color:var(--muted)}
+
+/* nav */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);
+  padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px));padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}
+nav.tabs .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr)}
+nav.tabs button{border:0;background:transparent;display:grid;justify-items:center;gap:2px;font-size:.68rem;color:var(--muted);padding:4px 0;border-radius:8px;font-weight:500}
+nav.tabs button svg{width:22px;height:22px}
+nav.tabs button[aria-current=page]{color:var(--primary);font-weight:700}
+
+/* modal + toast */
+.scrim{position:fixed;inset:0;background:rgba(5,12,10,.55);z-index:20;display:grid;place-items:end center;padding:0}
+@media(min-width:620px){.scrim{place-items:center}}
+.sheet{background:var(--surface);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:20px;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px));display:grid;gap:14px}
+@media(min-width:620px){.sheet{border-radius:18px}}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:30;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:.88rem;font-weight:500;max-width:calc(100% - 32px);box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.celebrate{animation:pop .5s ease}
+@keyframes pop{0%{transform:scale(.96)}60%{transform:scale(1.02)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+.demo-flag{font-size:.75rem;color:var(--muted);text-align:center}
+</style>
+
+<header class="top">
+  <div class="top-row">
+    <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2l4 6.5 7.5-1.8-1.8 7.5L32 16l-6.3 3.8 1.8 7.5-7.5-1.8L16 32l-4-6.5-7.5 1.8 1.8-7.5L0 16l6.3-3.8L4.5 4.7l7.5 1.8z" fill="currentColor" opacity=".25"/><path d="M16 9v14M11 18l5 5 5-5" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" transform="rotate(180 16 16)"/></svg>Qard Quest</div>
+    <div class="lvl-chip" id="lvlChip"></div>
+  </div>
+  <div class="top-row" style="margin-top:8px">
+    <div class="timebar"><span class="muted" style="color:inherit;opacity:.8">Demo clock</span><span class="date" id="clock"></span>
+      <button data-act="tick" data-n="1">+1 month</button><button data-act="tick" data-n="12">+1 year</button><button data-act="tick" data-n="120">+10 years</button></div>
+  </div>
+</header>
+
+<main id="app"></main>
+
+<nav class="tabs" aria-label="Sections"><div class="in" id="tabs"></div></nav>
+<div id="modalRoot"></div>
+<div id="toastRoot"></div>
+
+<script>
+(function(){
+"use strict";
+/* ---------- utilities ---------- */
+const START=new Date(2026,11,1);
+const mLabel=m=>new Date(START.getFullYear(),START.getMonth()+m,1).toLocaleDateString('en-US',{month:'short',year:'numeric'});
+const usd=(n,d=0)=>'$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const r2=n=>Math.round(n*100)/100;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function h53(str,seed){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<str.length;i++){const ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);}
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+  return (h2>>>0).toString(16).padStart(8,'0')+(h1>>>0).toString(16).padStart(8,'0');}
+const hashEntry=e=>{const s=JSON.stringify([e.seq,e.month,e.type,e.cid,e.sid,e.oid,e.amount,e.memo,e.prev]);return h53(s,0)+h53(s,7);};
+const hue=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return h;};
+const initials=n=>n.split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();
+const pseud=id=>'Donor·'+h53(id,3).slice(0,4).toUpperCase();
+
+/* ---------- state ---------- */
+let S;
+function rand(){ // mulberry32, deterministic per state
+  let t=(S.rng+=0x6D2B79F5);t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;}
+function newState(){return{v:1,month:-36,seq:0,rng:20261202,ledger:[],contribs:[],students:[],orphans:seedOrphans(),sponsorships:[],
+  me:{name:'You',invited:false,autopay:false,celebrated:[]},seeding:true,ui:{tab:'quest',trackCid:null}};}
+function log(type,o){const prev=S.ledger.length?S.ledger[S.ledger.length-1].hash:'0'.repeat(32);
+  const e={seq:++S.seq,month:S.month,type,cid:o.cid||null,sid:o.sid||null,oid:o.oid||null,amount:r2(o.amount||0),memo:o.memo||'',prev};
+  e.hash=hashEntry(e);S.ledger.push(e);if(type==='REPAY')S.recycled=r2((S.recycled||0)+e.amount);if(S.ledger.length>4000)S.ledger.splice(0,S.ledger.length-4000);return e;}
+const C=id=>S.contribs.find(c=>c.id===id);
+const ST=id=>S.students.find(s=>s.id===id);
+const OR=id=>S.orphans.find(o=>o.id===id);
+const sname=s=>s.owner==='me'?'You':s.name;
+
+/* ---------- engine ---------- */
+function donate(donor,donorName,amount,method,pref){
+  const c={id:'QH-'+String(S.contribs.length+1).padStart(4,'0'),donor,donorName,amount,available:amount,month:S.month,maturity:S.month+120,method,pref,state:'active',paidOut:0,touched:[]};
+  S.contribs.push(c);log('DONATE',{cid:c.id,amount,memo:'Qard hasan · '+method});fundWaitlist();return c;}
+let sidN=0;
+function addStudent(d){const s={id:'ST-'+String(S.students.length+1).padStart(3,'0'),owner:d.owner||null,name:d.name,program:d.program,university:d.university,country:d.country,
+  amount:d.amount,grace:d.grace,monthly:d.monthly,story:d.story||'',docs:d.docs||['Admission letter','Fee invoice','ID'],ref:d.ref||'',status:'review',applied:S.month,
+  fundedBy:[],raised:0,repaid:0,streak:0,best:0,missed:0,paidThisMonth:0,repayStart:null,verifiedMonth:null};S.students.push(s);return s;}
+function verify(s){if(s.status!=='review')return;s.status='verified';s.verifiedMonth=S.month;fundWaitlist();}
+function fundWaitlist(){
+  const queue=S.students.filter(s=>s.status==='verified').sort((a,b)=>a.verifiedMonth-b.verifiedMonth||a.applied-b.applied);
+  for(const s of queue){
+    for(const c of S.contribs.filter(c=>c.state==='active'&&c.available>0.004).sort((a,b)=>a.month-b.month)){
+      const need=r2(s.amount-s.raised);if(need<=0)break;
+      const take=r2(Math.min(need,c.available));c.available=r2(c.available-take);s.raised=r2(s.raised+take);
+      let fb=s.fundedBy.find(f=>f.cid===c.id);if(!fb){fb={cid:c.id,amt:0,out:0};s.fundedBy.push(fb);}fb.amt=r2(fb.amt+take);fb.out=r2(fb.out+take);
+      if(!c.touched.includes(s.id))c.touched.push(s.id);
+      log('LEND',{cid:c.id,sid:s.id,amount:take,memo:'Tuition disbursed to '+s.university});
+    }
+    if(s.raised>=s.amount-0.004){s.status='funded';s.fundedMonth=S.month;s.repayStart=S.month+s.grace;}
+  }
+}
+function repay(s,x){
+  x=r2(Math.min(x,s.amount-s.repaid));if(x<=0)return 0;
+  const tot=s.fundedBy.reduce((a,f)=>a+f.out,0);let left=x;
+  const live=s.fundedBy.filter(f=>f.out>0.004);
+  live.forEach((f,i)=>{let p=i===live.length-1?left:r2(x*f.out/tot);p=Math.min(p,f.out);left=r2(left-p);f.out=r2(f.out-p);
+    const c=C(f.cid);
+    if(c.state==='active'){c.available=r2(c.available+p);log('REPAY',{cid:c.id,sid:s.id,amount:p,memo:'Back in the pool, ready to re-lend'});}
+    else payout(c,p);
+  });
+  s.repaid=r2(s.repaid+x);s.paidThisMonth=r2(s.paidThisMonth+x);
+  if(s.repaid>=s.amount-0.004){s.status='complete';s.completedMonth=S.month;}
+  fundWaitlist();return x;}
+function payout(c,p){if(p<=0)return;c.paidOut=r2(c.paidOut+p);
+  if(c.state==='claiming')log('RETURN',{cid:c.id,amount:p,memo:'Returned to lender after 10 years'});
+  else log('SADAQAH',{cid:c.id,amount:p,memo:c.pref==='mosque'?'Sadaqah jariyah · Masjid well & wudu area fund':'Sadaqah · Orphan care fund'});
+  if(c.paidOut>=c.amount-0.004)c.state=c.state==='claiming'?'claimed':'sadaqah';}
+function exitContrib(c,kind){if(c.state!=='active')return;c.state=kind==='claim'?'claiming':'converting';
+  const p=Math.min(c.available,c.amount);c.available=r2(c.available-p);payout(c,p);}
+function outstandingOf(c){let t=0;for(const s of S.students)for(const f of s.fundedBy)if(f.cid===c.id)t+=f.out;return r2(t);}
+
+const NEW_APPS=[
+ ['Fatima Z.','BSc Nursing','Aga Khan University','Kenya',2800],['Abdullah M.','BEng Electrical','Universiti Teknologi Malaysia','Malaysia',4200],
+ ['Hana B.','MA Education','University of Toronto','Canada',5500],['Musa K.','MBBS','University of Ibadan','Nigeria',3900],
+ ['Layla S.','BSc Computer Science','Bilkent University','Türkiye',3600],['Idris N.','Diploma Midwifery','Makerere University','Uganda',1800],
+ ['Rania H.','MSc Public Health','American University of Beirut','Lebanon',6200],['Tariq A.','BA Arabic & Law','Al-Azhar University','Egypt',2100],
+ ['Mariam O.','BSc Pharmacy','University of Jordan','Jordan',4400],['Zayd F.','HND Agriculture','University of Ghana','Ghana',2000],
+ ['Khadija L.','LLB Law','University of Nairobi','Kenya',5000],['Usman R.','BSc Architecture','NED University','Pakistan',4600]];
+const OTHER_DONORS=[['d2','Omar R.'],['d3','Zainab A.'],['d4','Bilal S.'],['d5','Maryam T.'],['d7','Yusuf E.'],['d8','Asma N.']];
+
+function closeMonth(){
+  for(const s of S.students){if(s.status!=='repaying')continue;
+    if(s.paidThisMonth>=s.monthly-0.004){s.streak++;s.best=Math.max(s.best,s.streak);}else{s.streak=0;s.missed++;}
+    s.paidThisMonth=0;}
+}
+function tick(){
+  closeMonth();S.month++;
+  for(const s of S.students){if(s.status==='funded'&&S.month>=s.repayStart)s.status='repaying';}
+  for(const s of S.students){if(s.status!=='repaying')continue;
+    if(s.owner==='me'){if(S.me.autopay)repay(s,s.monthly);continue;}
+    if(rand()<0.94)repay(s,s.monthly);}
+  for(const c of S.contribs){if(c.state==='active'&&S.month>=c.maturity+6)exitContrib(c,'sadaqah');}
+  for(const sp of S.sponsorships){if(!sp.active)continue;const o=OR(sp.oid);
+    log('SPONSOR',{oid:o.id,amount:sp.monthly,memo:'Monthly care for '+o.name});sp.months++;
+    if(sp.months%3===0){const t=o.pool[(sp.months/3-1)%o.pool.length];o.updates.unshift({month:S.month,text:t[1],tag:t[0]});}}
+  if(!S.seeding){
+    if(S.month%4===0){const a=NEW_APPS[(S.month/4)%NEW_APPS.length|0];const amt=a[4];const mo=Math.max(50,Math.round(amt/36/5)*5);
+      addStudent({name:a[0],program:a[1],university:a[2],country:a[3],amount:amt,grace:12+Math.floor(rand()*12),monthly:mo});}
+    for(const s of S.students){if(s.status==='review'&&!s.owner&&S.month-s.applied>=2)verify(s);}
+    if(rand()<0.22){const d=OTHER_DONORS[Math.floor(rand()*OTHER_DONORS.length)];donate(d[0],d[1],[100,250,500,1000][Math.floor(rand()*4)],['Card','Bank transfer','Apple / Google Pay','USDC'][Math.floor(rand()*4)],rand()<.5?'mosque':'orphan');}
+  }
+  fundWaitlist();
+}
+
+/* ---------- seed ---------- */
+function seedOrphans(){return[
+ {id:'OR-1',name:'Yaqub',age:9,country:'Gaza (via Egypt partner)',partner:'Al-Amal Children\'s Home',need:50,story:'Loves football and wants to be an engineer. Lives with his grandmother and two sisters.',
+  pool:[['School','Yaqub finished his third-grade maths exam with 92%. His teacher says he helps classmates with fractions.'],['Health','Dental check-up done. Two fillings, no further treatment needed.'],['Life','New winter coat and shoes bought before the cold season.'],['Quran','He has memorised Juz \'Amma up to Surah al-Inshiqaq.']],updates:[]},
+ {id:'OR-2',name:'Amira',age:7,country:'Somalia',partner:'Hiil Orphan Care',need:40,story:'Shy at first, then very chatty. Draws pictures of her school for visitors.',
+  pool:[['School','Amira started Grade 2. Her uniform, bag and books were covered this term.'],['Health','Malaria nets replaced for the household. Amira is healthy and growing.'],['Life','She painted a picture for her sponsor. It shows a tree with many birds.'],['Food','Monthly food basket delivered: rice, flour, lentils, oil, milk powder.']],updates:[]},
+ {id:'OR-3',name:'Hasan',age:12,country:'Syria (Idlib)',partner:'Bayt al-Yateem',need:60,story:'Wants to become a doctor. Looks after his younger brother after school.',
+  pool:[['School','Hasan joined the after-school science club and built a small solar lamp.'],['Health','Eye test done; he now has glasses and says the board is clear.'],['Food','Winter fuel and food parcel delivered to the family.'],['Quran','Hasan led the class in reciting Surah Yasin at the end-of-term gathering.']],updates:[]},
+ {id:'OR-4',name:'Safiya',age:10,country:'Bangladesh (Cox\'s Bazar)',partner:'Rahma Learning Centre',need:35,story:'Top reader in her class. Teaches her mother new English words.',
+  pool:[['School','Safiya won the class reading prize this month.'],['Life','New sandals and two sets of clothes for Eid.'],['Health','Vaccinations completed at the camp clinic.'],['Food','Nutrition supplements added after her check-up.']],updates:[]}];}
+function seed(){
+  S=newState();
+  const me={owner:null};
+  const plan={
+   '-36':()=>{donate('d1','Hafsa K.',5000,'Bank transfer','mosque');const s=addStudent({name:'Hamza Q.',program:'BPharm',university:'University of the Punjab',country:'Pakistan',amount:2000,grace:10,monthly:200,story:'First in his family at university. Now a hospital pharmacist in Lahore.'});verify(s);},
+   '-30':()=>donate('d2','Omar R.',3000,'Card','orphan'),
+   '-28':()=>{const s=addStudent({name:'Amina Y.',program:'MBBS Medicine',university:'Cairo University',country:'Egypt',amount:4800,grace:12,monthly:100,story:'Final-year medical student. Plans to work in rural clinics in Upper Egypt.'});verify(s);},
+   '-24':()=>donate('d3','Zainab A.',10000,'Bank transfer','mosque'),
+   '-20':()=>{const s=addStudent({name:'Ibrahim D.',program:'BSc Civil Engineering',university:'Université Cheikh Anta Diop',country:'Senegal',amount:3000,grace:30,monthly:75,story:'Wants to design flood-safe housing for coastal towns.'});verify(s);},
+   '-12':()=>donate('d4','Bilal S.',1000,'Card','orphan'),
+   '-10':()=>{S.ui.trackCid=donate('me','You',1000,'Card','orphan').id;},
+   '-8':()=>donate('d5','Maryam T.',2500,'USDC','mosque'),
+   '-7':()=>{const s=addStudent({name:'Sara M.',program:'MSc Data Science',university:'University of Manchester',country:'United Kingdom',amount:6000,grace:18,monthly:150,story:'Researching early-warning models for crop failure.'});verify(s);},
+   '-4':()=>donate('d6','Hamza Q.',500,'Card','orphan'),
+   '-3':()=>{const s=addStudent({name:'Nur Aisyah',program:'BSc Nursing',university:'Universitas Indonesia',country:'Indonesia',amount:2400,grace:14,monthly:80});verify(s);},
+   '-2':()=>{const s=addStudent({name:'Khadija O.',program:'LLB Law',university:'University of Nairobi',country:'Kenya',amount:7500,grace:20,monthly:125,story:'Wants to run a legal aid clinic for widows\' inheritance cases.'});verify(s);},
+   '-1':()=>{addStudent({name:'Yahya H.',program:'BSc Islamic Finance',university:'IIUM',country:'Malaysia',amount:3500,grace:24,monthly:60,story:'Applied with admission letter and a 5-year repayment plan.'});},
+  };
+  while(S.month<0){plan[String(S.month)]?.();tick();}
+  S.seeding=false;S.ui.tab='quest';
+}
+
+/* ---------- derived: me ---------- */
+function myContribs(){return S.contribs.filter(c=>c.donor==='me');}
+function myLoan(){return S.students.find(s=>s.owner==='me'&&s.status!=='withdrawn');}
+function mySpons(){return S.sponsorships.filter(s=>s.active);}
+function myTouched(){const set=new Set();myContribs().forEach(c=>c.touched.forEach(t=>set.add(t)));return set;}
+function recirculated(){for(const c of myContribs()){let rep=false;for(const e of S.ledger){if(e.cid!==c.id)continue;if(e.type==='REPAY')rep=true;else if(e.type==='LEND'&&rep)return true;}}return false;}
+function xp(){const given=myContribs().reduce((a,c)=>a+c.amount,0);const sp=S.sponsorships.reduce((a,s)=>a+s.months,0);const L=myLoan();
+  return Math.round(given+myTouched().size*250+sp*50+(L?L.repaid*1.5+L.best*40:0)+(S.me.invited?150:0));}
+const LEVELS=[[0,'Seed'],[500,'Sprout'],[1500,'Sapling'],[4000,'Date Palm'],[10000,'Oasis'],[25000,'Pillar of the Ummah']];
+function level(){const x=xp();let i=0;while(i<LEVELS.length-1&&x>=LEVELS[i+1][0])i++;const nxt=LEVELS[i+1];return{i,name:LEVELS[i][1],x,next:nxt?nxt[0]:null,nextName:nxt?nxt[1]:null,floor:LEVELS[i][0]};}
+const IC={
+ seed:'<path d="M12 21v-8M12 13c0-4 3-7 8-7 0 4-3 7-8 7zM12 15c0-3-2.5-5.5-7-5.5 0 3 2.5 5.5 7 5.5z"/>',
+ ripple:'<circle cx="12" cy="12" r="2"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="10"/>',
+ loop:'<path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4"/>',
+ heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+ flame:'<path d="M12 21c-4 0-6-3-6-6 0-4 4-6 4-10 3 2 4 4 4 6 1-1 1.5-2 1.5-3 2 2 2.5 4.5 2.5 7 0 3-2 6-6 6z"/>',
+ cap:'<path d="M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5M22 9v6"/>',
+ hour:'<path d="M6 3h12M6 21h12M7 3c0 5 10 5 10 9s-10 4-10 9M17 3c0 5-10 5-10 9"/>',
+ mosque:'<path d="M4 21V11c0-3 4-4 8-8 4 4 8 5 8 8v10zM9 21v-4a3 3 0 0 1 6 0v4M2 21h20"/>',
+ users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 3.3-5.5 6.5-5.5s6 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.6c2 .7 3.3 2.6 3.5 5.4"/>',
+ home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+ give:'<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>',
+ track:'<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 6H15a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h6.5"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/>',
+ check:'<path d="M5 12l5 5 9-10"/>',
+ shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>'};
+const svg=(k,extra='')=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${IC[k]}</svg>`;
+function badges(){const L=myLoan();const t=myTouched().size;const cs=myContribs();return[
+ {id:'first',ic:'seed',name:'First Qard',desc:'Give your first qard hasan',on:cs.length>0},
+ {id:'r3',ic:'ripple',name:'Ripple ×3',desc:'Your money reaches 3 students',on:t>=3,p:Math.min(t/3,1),pl:`${Math.min(t,3)}/3 students`},
+ {id:'loop',ic:'loop',name:'Recirculator',desc:'Repaid money re-lent to a new student',on:recirculated()},
+ {id:'r10',ic:'ripple',name:'Ripple ×10',desc:'Your money reaches 10 students',on:t>=10,p:Math.min(t/10,1),pl:`${Math.min(t,10)}/10 students`},
+ {id:'guard',ic:'heart',name:'Guardian',desc:'Sponsor an orphan monthly',on:S.sponsorships.length>0},
+ {id:'steady',ic:'flame',name:'Steady Hand',desc:'6 on-time repayments in a row',on:!!L&&L.best>=6,p:L?Math.min(L.best/6,1):0,pl:L?`${Math.min(L.best,6)}/6 months`:'Take a loan first'},
+ {id:'forward',ic:'cap',name:'Pay It Forward',desc:'Repay your loan in full',on:!!L&&L.status==='complete',p:L&&L.amount?L.repaid/L.amount:0,pl:L?`${usd(L.repaid)} of ${usd(L.amount)}`:'Take a loan first'},
+ {id:'decade',ic:'hour',name:'Decade Keeper',desc:'Leave a qard in circulation 10 years',on:cs.some(c=>S.month>=c.maturity),p:cs.length?Math.min(Math.max(...cs.map(c=>(S.month-c.month)/120)),1):0,pl:cs.length?`${Math.max(...cs.map(c=>S.month-c.month))}/120 months`:''},
+ {id:'jariyah',ic:'mosque',name:'Sadaqah Jariyah',desc:'Turn a matured qard into sadaqah',on:cs.some(c=>c.state==='sadaqah'||c.state==='converting')},
+ {id:'builder',ic:'users',name:'Community Builder',desc:'Invite a friend to give',on:S.me.invited}];}
+
+/* ---------- render ---------- */
+const TABS=[['quest','Quest','home'],['give','Give','give'],['track','Track','track'],['loans','Loans','cap'],['orphans','Orphans','heart'],['me','Me','user']];
+const $=s=>document.querySelector(s);
+function render(){
+  $('#clock').textContent=mLabel(S.month);
+  const lv=level();$('#lvlChip').innerHTML=`<span class="dot">${lv.i+1}</span>${esc(lv.name)} · <span class="num">${lv.x.toLocaleString()} XP</span>`;
+  $('#tabs').innerHTML=TABS.map(t=>`<button data-act="tab" data-tab="${t[0]}" ${S.ui.tab===t[0]?'aria-current="page"':''}>${svg(t[2])}${t[1]}</button>`).join('');
+  $('#app').innerHTML=({quest:vQuest,give:vGive,track:vTrack,loans:vLoans,orphans:vOrphans,me:vMe})[S.ui.tab]();
+  checkCelebrations();save();
+}
+function poolStats(){const act=S.contribs.filter(c=>c.state==='active');
+  const avail=act.reduce((a,c)=>a+c.available,0);let out=0;S.students.forEach(s=>s.fundedBy.forEach(f=>out+=f.out));
+  const funded=S.students.filter(s=>['funded','repaying','complete'].includes(s.status)).length;
+  const rep=S.students.filter(s=>s.status==='repaying'||s.status==='complete');
+  const onTime=rep.length?rep.reduce((a,s)=>a+(s.best+s.streak?1:0)*(s.missed<=2?1:0),0)/rep.length:1;
+  const recycled=S.recycled||0;
+  return{avail,out,funded,onTime,recycled,waiting:S.students.filter(s=>s.status==='verified').length,donors:new Set(S.contribs.map(c=>c.donor)).size};}
+function evText(e){const s=e.sid&&ST(e.sid);const c=e.cid&&C(e.cid);const o=e.oid&&OR(e.oid);
+  const who=c?(c.donor==='me'?'Your qard':pseud(c.donor)+'’s qard'):'';
+  switch(e.type){
+    case'DONATE':return`${c.donor==='me'?'You':pseud(c.donor)} gave a qard hasan`;
+    case'LEND':return`${who} → ${esc(sname(s))}, ${esc(s.program)}`;
+    case'REPAY':return`${esc(sname(s))} repaid · back to ${c.donor==='me'?'your':'a'} pool share`;
+    case'RETURN':return`${who} returned to its lender after 10 years`;
+    case'SADAQAH':return`${who} became sadaqah · ${c.pref==='mosque'?'mosque fund':'orphan fund'}`;
+    case'SPONSOR':return`Monthly care sent for ${esc(o.name)}`;}return e.type;}
+function feedHTML(list){return`<div class="feed">${list.map(e=>`<div class="ev"><span class="tag ${e.type}">${e.type}</span><span>${evText(e)}<br><span class="muted small mono">${mLabel(e.month)} · #${e.hash.slice(0,10)}</span></span><b class="num">${usd(e.amount,e.amount%1?2:0)}</b></div>`).join('')}</div>`;}
+
+function vQuest(){const lv=level();const p=poolStats();const B=badges();
+  const pct=lv.next?((lv.x-lv.floor)/(lv.next-lv.floor))*100:100;
+  const quests=B.filter(b=>!b.on).slice(0,4).concat(B.filter(b=>b.on).slice(-2));
+  const L=myLoan();
+  const nextAct=!myContribs().length?['give','Give your first qard hasan']:!S.sponsorships.length?['orphans','Sponsor an orphan']:L&&L.status==='repaying'&&L.paidThisMonth<L.monthly?['loans','Make this month’s repayment']:['track','See where your money is now'];
+  return`
+  <section class="hero">
+    <span class="eyebrow">Level ${lv.i+1} · ${esc(lv.name)}</span>
+    <h1>${myTouched().size?`Your qard has reached ${myTouched().size} student${myTouched().size>1?'s':''} so far.`:'Lend once. Watch it educate student after student.'}</h1>
+    <div class="stack" style="gap:6px"><div class="xpbar"><i style="width:${pct.toFixed(1)}%"></i></div>
+      <div class="row between small"><span class="num">${lv.x.toLocaleString()} XP</span><span class="muted">${lv.next?`${(lv.next-lv.x).toLocaleString()} XP to ${esc(lv.nextName)}`:'Highest level reached'}</span></div></div>
+    <div class="row"><button class="btn gold" data-act="tab" data-tab="${nextAct[0]}">${nextAct[1]}</button><button class="btn ghost" data-act="invite">Invite a friend</button></div>
+  </section>
+  <section class="stats">
+    <div class="stat"><b>${usd(p.out)}</b><span>Lent to students now</span></div>
+    <div class="stat"><b>${usd(p.avail)}</b><span>Ready to lend</span></div>
+    <div class="stat"><b>${usd(p.recycled)}</b><span>Repaid &amp; recirculated</span></div>
+    <div class="stat"><b>${p.funded}</b><span>Students funded · ${p.waiting} waiting</span></div>
+  </section>
+  <div class="grid2">
+    <section class="card"><div class="row between"><h2>Quests</h2><span class="pill gold">${B.filter(b=>b.on).length}/${B.length} badges</span></div>
+      <div>${quests.map(b=>`<div class="quest ${b.on?'done':''}"><div class="ic">${svg(b.ic)}</div><div><b>${esc(b.name)}</b><div class="muted small">${esc(b.desc)}</div>${b.p!==undefined&&!b.on?`<div class="prog"><i style="width:${(b.p*100).toFixed(0)}%"></i></div><div class="muted small">${esc(b.pl)}</div>`:''}</div>${b.on?'<span class="pill gold">Earned</span>':'<span class="pill">Open</span>'}</div>`).join('')}</div>
+    </section>
+    <section class="card"><div class="row between"><h2>Live circulation</h2><span class="pill pri">Every dirham traced</span></div>
+      ${feedHTML(S.ledger.slice(-8).reverse())}
+      <button class="btn ghost sm" data-act="tab" data-tab="track">Open the public ledger</button></section>
+  </div>
+  <p class="demo-flag">Prototype with simulated data. Use the demo clock to watch repayments recirculate and qards mature.</p>`;}
+
+function vGive(){const g=S.ui.give||(S.ui.give={amount:500,method:'Card',pref:'orphan',niyyah:false,fee:true});
+  const fee=g.method==='Card'||g.method==='Apple / Google Pay'?r2(g.amount*0.029+0.3):g.method==='USDC'?1:0;
+  const methods=[['Card','Visa, Mastercard, Amex','2.9% + 30¢'],['Bank transfer','ACH · SEPA · Open Banking','Lowest fees'],['Apple / Google Pay','One tap on mobile','2.9% + 30¢'],['USDC','Stablecoin only · no volatile coins','≈ $1 network fee']];
+  return`
+  <section class="card">
+    <span class="eyebrow">Qard hasan · interest-free loan to the student fund</span>
+    <h2>Give once. It keeps circulating.</h2>
+    <p class="muted">Your money funds verified students' tuition. As they repay, the same money is lent to the next student. After 10 years you can claim it back. If you don't, it becomes sadaqah on your behalf.</p>
+    <div class="stack"><label class="f" for="gAmt">Amount (USD, minimum $100)</label>
+      <div class="chips">${[100,250,500,1000,2500,5000].map(a=>`<button class="chip" data-act="gset" data-k="amount" data-v="${a}" aria-pressed="${g.amount===a}">${usd(a)}</button>`).join('')}</div>
+      <input type="number" id="gAmt" min="100" step="1" value="${g.amount}" inputmode="numeric">
+      ${g.amount<100?'<span class="small" style="color:var(--bad)">The minimum qard is $100. For smaller amounts, sponsor an orphan instead.</span>':''}</div>
+    <div class="stack"><span class="f" style="font-weight:500;font-size:.85rem">Payment method</span>
+      <div class="methods">${methods.map(m=>`<button class="method" data-act="gset" data-k="method" data-v="${m[0]}" aria-pressed="${g.method===m[0]}"><b>${m[0]}</b><span>${m[1]}</span><span>${m[2]}</span></button>`).join('')}</div></div>
+    <div class="stack"><span style="font-weight:500;font-size:.85rem">If unclaimed 6 months after it matures, give it as sadaqah to:</span>
+      <div class="chips"><button class="chip" data-act="gset" data-k="pref" data-v="mosque" aria-pressed="${g.pref==='mosque'}">A mosque project</button><button class="chip" data-act="gset" data-k="pref" data-v="orphan" aria-pressed="${g.pref==='orphan'}">Orphan care</button></div></div>
+    <label class="check"><input type="checkbox" id="gFee" ${g.fee?'checked':''}><span>Add ${usd(fee,2)} to cover processing so the full ${usd(g.amount)} reaches students</span></label>
+    <label class="check"><input type="checkbox" id="gNiyyah" ${g.niyyah?'checked':''}><span>I give this as qard hasan for the sake of Allah, without expecting any return or benefit. I understand I may reclaim the principal after 10 years, in ${mLabel(S.month+120)}.</span></label>
+    <div class="row between"><span class="num"><b>Total today: ${usd(g.amount+(g.fee?fee:0),2)}</b></span>
+      <button class="btn gold" data-act="donate" ${g.amount>=100&&g.niyyah?'':'disabled'}>Give ${usd(g.amount)} qard hasan</button></div>
+    <p class="muted small">Demo checkout: no card is charged.</p>
+  </section>
+  <section class="card"><h3>Where it goes</h3>
+    <div class="journey">
+      <div class="jstep DONATE"><b>You give</b><div class="muted small">Recorded as a ledger entry with its own fingerprint.</div></div>
+      <div class="jstep"><b>Lent to a verified student</b><div class="muted small">Paid straight to the university's fee account, never as cash.</div></div>
+      <div class="jstep REPAY"><b>Repaid monthly after graduation</b><div class="muted small">Same amount back. No interest, no fees, no late charges.</div></div>
+      <div class="jstep"><b>Re-lent to the next student</b><div class="muted small">You get a notification each time it moves.</div></div>
+      <div class="jstep SADAQAH"><b>Year 10: claim it or let it become sadaqah</b><div class="muted small">Your choice above applies only if you don't claim it.</div></div>
+    </div></section>`;}
+
+function vTrack(){const mine=myContribs();if(!S.ui.trackCid&&mine.length)S.ui.trackCid=mine[0].id;const c=C(S.ui.trackCid);
+  let journey='<p class="muted">Give your first qard to start tracking it here.</p>',split='';
+  if(c){const evs=S.ledger.filter(e=>e.cid===c.id);let round=1,seenRepay=false;
+    const steps=evs.slice(-40).map(e=>{let r='';if(e.type==='LEND'){if(seenRepay){round++;seenRepay=false;r=`<span class="round">Round ${round}</span>`;}}if(e.type==='REPAY')seenRepay=true;
+      return`<div class="jstep ${e.type}">${r}<div class="row between"><b>${evText(e)}</b><span class="num">${usd(e.amount,e.amount%1?2:0)}</span></div><div class="muted small mono">${mLabel(e.month)} · #${e.hash.slice(0,12)}</div></div>`;});
+    const parts=[];S.students.forEach(s=>s.fundedBy.forEach(f=>{if(f.cid===c.id&&f.out>0.004)parts.push([sname(s)+' · '+s.program,f.out,s]);}));
+    const cols=['var(--primary)','var(--gold)','var(--good)','var(--warn)','var(--bad)','var(--muted)'];
+    const total=c.amount;const avail=c.state==='active'?c.available:0;const paid=c.paidOut;
+    const segs=parts.map((p,i)=>[p[0],p[1],cols[i%cols.length]]).concat(avail>0.004?[['Waiting in pool',avail,'var(--line)']]:[]).concat(paid>0.004?[[c.state.startsWith('claim')?'Returned to you':'Given as sadaqah',paid,'var(--ink)']]:[]);
+    split=`<div class="splitbar">${segs.map(s=>`<i style="width:${(s[1]/total*100).toFixed(2)}%;background:${s[2]}" title="${esc(s[0])}"></i>`).join('')}</div>
+      <div class="legend">${segs.map(s=>`<span><i style="background:${s[2]}"></i>${esc(s[0])} <b class="num">${usd(s[1])}</b></span>`).join('')}</div>`;
+    const mt=c.maturity-S.month;
+    journey=`<div class="row between"><div><span class="eyebrow">${c.id} · ${esc(c.method)}</span><h2>${usd(c.amount)} given ${mLabel(c.month)}</h2></div>${statusPill(c)}</div>
+      <div class="stats"><div class="stat"><b>${c.touched.length}</b><span>Students reached</span></div><div class="stat"><b>${evs.filter(e=>e.type==='REPAY').length}</b><span>Repayments received</span></div>
+      <div class="stat"><b>${mt>0?Math.floor(mt/12)+'y '+(mt%12)+'m':'Matured'}</b><span>${mt>0?'Until you can claim':'Since '+mLabel(c.maturity)}</span></div><div class="stat"><b>${round}</b><span>Lending rounds</span></div></div>
+      <h3>Where your ${usd(c.amount)} is right now</h3>${split}
+      <h3>Its full journey</h3><div class="journey">${steps.reverse().join('')}</div>`;}
+  return`
+  ${mine.length>1?`<div class="chips">${mine.map(x=>`<button class="chip" data-act="track" data-cid="${x.id}" aria-pressed="${x.id===S.ui.trackCid}">${x.id} · ${usd(x.amount)}</button>`).join('')}</div>`:''}
+  <section class="card">${journey}</section>
+  <section class="card"><div class="row between"><h2>Public ledger</h2><button class="btn ghost sm" data-act="verify">Verify chain</button></div>
+    <p class="muted small">Each entry stores the fingerprint of the one before it, so changing any past record breaks every fingerprint after it. Donors appear under pseudonyms.</p>
+    <div id="verifyOut"></div>
+    <div class="tablewrap"><table><thead><tr><th>#</th><th>Date</th><th>Type</th><th>Detail</th><th>Amount</th><th>Fingerprint</th><th>Previous</th></tr></thead><tbody>
+    ${S.ledger.slice(-25).reverse().map(e=>`<tr><td class="num">${e.seq}</td><td>${mLabel(e.month)}</td><td><span class="tag ${e.type}">${e.type}</span></td><td>${evText(e)}</td><td class="num">${usd(e.amount,2)}</td><td class="mono">${e.hash.slice(0,12)}…</td><td class="mono muted">${e.prev.slice(0,12)}…</td></tr>`).join('')}
+    </tbody></table></div></section>`;}
+function statusPill(c){return{active:'<span class="pill good">Circulating</span>',claiming:'<span class="pill warn">Returning to you</span>',claimed:'<span class="pill">Returned</span>',converting:'<span class="pill gold">Becoming sadaqah</span>',sadaqah:'<span class="pill gold">Sadaqah given</span>'}[c.state];}
+function sStatus(s){return{review:'<span class="pill warn">Under review</span>',verified:'<span class="pill pri">Verified · awaiting funds</span>',funded:'<span class="pill pri">Studying · grace period</span>',repaying:'<span class="pill good">Repaying</span>',complete:'<span class="pill gold">Paid it forward</span>'}[s.status];}
+function avatar(n,size){return`<div class="avatar" style="background:hsl(${hue(n)} 45% 38%)${size?';width:'+size+'px;height:'+size+'px':''}">${initials(n)}</div>`;}
+
+function vLoans(){const L=myLoan();const others=S.students.filter(s=>s.owner!=='me');
+  const review=others.filter(s=>s.status==='review');
+  let mine;
+  if(!L){const a=S.ui.app||(S.ui.app={amount:3000,grace:12,monthly:75});const months=Math.ceil(a.amount/Math.max(a.monthly,1));
+    mine=`<section class="card"><span class="eyebrow">Student loan · 0% · no fees</span><h2>Apply for tuition support</h2>
+    <p class="muted">Funds go directly to your university. You repay the same amount after your grace period, in monthly instalments you choose. Up to 10 years.</p>
+    <form id="appForm" class="fgrid" novalidate>
+      <label class="f">Full name<input type="text" id="aName" required value="${esc(a.name||'')}" placeholder="As on your passport"></label>
+      <label class="f">Country<input type="text" id="aCountry" required value="${esc(a.country||'')}" placeholder="Where you study"></label>
+      <label class="f">University<input type="text" id="aUni" required value="${esc(a.uni||'')}" placeholder="e.g. University of Jordan"></label>
+      <label class="f">Programme<input type="text" id="aProg" required value="${esc(a.prog||'')}" placeholder="e.g. BSc Nursing"></label>
+      <label class="f">Amount needed (USD)<input type="number" id="aAmt" min="300" max="15000" value="${a.amount}"></label>
+      <label class="f">Grace period before repaying<select id="aGrace">${[6,12,18,24,36,48].map(g=>`<option value="${g}" ${a.grace==g?'selected':''}>${g} months</option>`).join('')}</select></label>
+      <label class="f full">Monthly repayment you can commit to (USD)<input type="number" id="aMon" min="${Math.ceil(a.amount/120)}" value="${a.monthly}"></label>
+      <div class="note full num">Your plan: <b>${usd(a.monthly)}/month for ${months} months</b>, starting ${a.grace} months after funding. Total repaid: ${usd(a.amount)}. Nothing more.${months>120?' <b style="color:var(--bad)">Plans must finish within 120 months; raise the monthly amount.</b>':''}</div>
+      <label class="f full">Proof of admission (letter or enrolment certificate)<input type="file" id="aDoc" accept=".pdf,image/*"></label>
+      <label class="f full">How you will repay<textarea id="aPlan" placeholder="Expected job or income after graduation, family support, part-time work…">${esc(a.plan||'')}</textarea></label>
+      <label class="f full">Reference (imam, teacher or community leader)<input type="text" id="aRef" value="${esc(a.ref||'')}" placeholder="Name and phone or email"></label>
+      <label class="check full"><input type="checkbox" id="aPledge"><span>I pledge before Allah to repay this amanah so it can reach the next student.</span></label>
+      <div class="full row"><button class="btn" type="submit">Submit application</button><span class="muted small" id="appErr"></span></div>
+    </form></section>`;}
+  else{const pct=L.raised?L.repaid/L.amount*100:0;const left=r2(L.amount-L.repaid);
+    mine=`<section class="card ${L.status==='complete'?'celebrate':''}"><div class="row between"><div><span class="eyebrow">My loan · ${L.id}</span><h2>${esc(L.program)}, ${esc(L.university)}</h2></div>${sStatus(L)}</div>
+    ${L.status==='review'?`<p class="muted">Checking: admission letter, fee invoice, identity and your reference. Usually 5–10 working days.</p><button class="btn sm ghost" data-act="approveMe">Demo: approve my application</button>`:''}
+    ${L.status==='verified'?`<p>Approved. ${usd(L.raised)} of ${usd(L.amount)} funded so far from the pool. You're in the queue; funds release as donors give and students repay.</p><div class="prog"><i style="width:${(L.raised/L.amount*100).toFixed(0)}%"></i></div>`:''}
+    ${L.status==='funded'?`<p>${usd(L.amount)} paid to ${esc(L.university)}. Focus on your studies. Repayments of ${usd(L.monthly)}/month start ${mLabel(L.repayStart)}.</p><p class="muted small">Your tuition came from ${L.fundedBy.length} donor qard${L.fundedBy.length>1?'s':''}, including money already repaid by earlier students.</p>`:''}
+    ${L.status==='repaying'||L.status==='complete'?`
+      <div class="stats"><div class="stat"><b>${usd(L.repaid)}</b><span>Repaid</span></div><div class="stat"><b>${usd(left)}</b><span>Remaining</span></div><div class="stat"><b>${L.streak}${L.streak>=3?' 🔥':''}</b><span>Month streak · best ${L.best}</span></div><div class="stat"><b>${Math.ceil(left/L.monthly)}</b><span>Months to go</span></div></div>
+      <div class="prog" style="height:10px"><i style="width:${pct.toFixed(1)}%"></i></div>`:''}
+    ${L.status==='repaying'?`<div class="row"><button class="btn gold" data-act="payMe" data-x="${L.monthly}" ${L.paidThisMonth>=L.monthly?'disabled':''}>${L.paidThisMonth>=L.monthly?'Paid for '+mLabel(S.month):'Pay '+usd(L.monthly)+' for '+mLabel(S.month)}</button><button class="btn ghost" data-act="payMe" data-x="${Math.min(L.monthly*3,left)}">Pay extra ${usd(Math.min(L.monthly*3,left))}</button>
+      <label class="check" style="grid-template-columns:20px auto"><input type="checkbox" id="autopay" ${S.me.autopay?'checked':''}><span>Autopay monthly</span></label></div>
+      <p class="muted small">Struggling this month? Request a pause instead of missing quietly. Pauses never add charges.</p>`:''}
+    ${L.status==='complete'?`<div class="note"><b>You paid it forward.</b> Every dollar you repaid is already funding another student. Ready to become a donor yourself?</div><button class="btn gold" data-act="tab" data-tab="give">Give a qard hasan</button>`:''}
+    </section>`;}
+  return`${mine}
+  ${review.length?`<section class="card"><div class="row between"><h2>Review queue</h2><span class="pill warn">Demo reviewer view</span></div>
+    <p class="muted small">In production, a trained committee checks documents with the university before approval.</p>
+    ${review.map(s=>`<div class="row between"><span><b>${esc(s.name)}</b> · ${esc(s.program)}, ${esc(s.university)} · ${usd(s.amount)}<br><span class="muted small">Docs: ${s.docs.map(esc).join(', ')} · plan ${usd(s.monthly)}/mo</span></span><button class="btn sm" data-act="approve" data-sid="${s.id}">Approve</button></div>`).join('')}</section>`:''}
+  <section class="card"><h2>Students on the platform</h2><div class="slist">
+    ${others.slice().reverse().slice(0,14).map(s=>`<div class="scard">${avatar(s.name)}<div class="stack" style="gap:4px"><div class="row between"><b>${esc(s.name)}</b>${sStatus(s)}</div>
+      <span class="small">${esc(s.program)} · ${esc(s.university)}, ${esc(s.country)}</span>${s.story?`<span class="muted small">${esc(s.story)}</span>`:''}
+      ${s.status==='repaying'||s.status==='complete'?`<div class="prog"><i style="width:${(s.repaid/s.amount*100).toFixed(0)}%"></i></div><span class="muted small num">${usd(s.repaid)} of ${usd(s.amount)} returned to the pool${s.streak>=3?` · ${s.streak}-month streak`:''}</span>`:
+        s.status==='verified'?`<div class="prog"><i style="width:${(s.raised/s.amount*100).toFixed(0)}%"></i></div><span class="muted small num">${usd(s.raised)} of ${usd(s.amount)} funded</span>`:`<span class="muted small num">${usd(s.amount)} requested</span>`}
+    </div></div>`).join('')}</div></section>`;}
+
+function orphanPhoto(o,seed,tag){const h=hue(o.name+seed);return`<svg class="bgp" viewBox="0 0 160 80" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="160" height="80" fill="hsl(${h} 40% 62%)"/><circle cx="${30+(h%90)}" cy="22" r="12" fill="hsl(${(h+40)%360} 70% 80%)"/><path d="M0 62 Q40 ${40+h%15} 80 60 T160 56 V80 H0z" fill="hsl(${h} 35% 42%)"/><path d="M0 70 Q50 60 100 72 T160 66 V80 H0z" fill="hsl(${h} 30% 30%)"/>${tag?`<text x="8" y="14" font-size="9" font-family="Inter,sans-serif" fill="#fff" font-weight="600">${esc(tag)}</text>`:''}</svg>`;}
+function vOrphans(){const sel=S.ui.oamt||{};
+  return`<section class="card flat"><span class="eyebrow">Monthly orphan sponsorship</span><h2>Sponsor a child. Hear how they're doing.</h2>
+  <p class="muted">Every three months you get a photo and story from the field partner, plus a breakdown of how your money was spent. 100% of sponsorship goes to the child's care.</p></section>
+  <div class="ogrid">${S.orphans.map(o=>{const sp=S.sponsorships.find(s=>s.oid===o.id&&s.active);const amt=sel[o.id]||o.need;
+    return`<article class="ocard"><div class="photo">${orphanPhoto(o,'hero')}<span class="nm">${esc(o.name)}, ${o.age}</span></div><div class="body">
+      <div class="row between"><span class="small"><b>${esc(o.country)}</b> · ${esc(o.partner)}</span>${sp?`<span class="pill gold">You sponsor · ${sp.months} mo</span>`:''}</div>
+      <p class="small">${esc(o.story)}</p>
+      ${sp?`<div class="stack" style="gap:6px"><span class="eyebrow">How ${usd(sp.monthly)}/month is spent</span><div class="splitbar">${[['School',.4,'var(--primary)'],['Food',.35,'var(--gold)'],['Health',.15,'var(--good)'],['Clothing',.1,'var(--warn)']].map(x=>`<i style="width:${x[1]*100}%;background:${x[2]}"></i>`).join('')}</div>
+        <div class="legend">${[['School',.4,'var(--primary)'],['Food',.35,'var(--gold)'],['Health',.15,'var(--good)'],['Clothing',.1,'var(--warn)']].map(x=>`<span><i style="background:${x[2]}"></i>${x[0]} ${usd(sp.monthly*x[1],2)}</span>`).join('')}</div></div>
+        <div><span class="eyebrow">Updates</span>${o.updates.length?o.updates.slice(0,4).map((u,i)=>`<div class="update"><div class="thumb">${orphanPhoto(o,u.month+u.tag,u.tag)}</div><div><b class="small">${esc(u.tag)} · ${mLabel(u.month)}</b><p class="small">${esc(u.text)}</p></div></div>`).join(''):`<p class="muted small">First update arrives after 3 months. Try +1 year on the demo clock.</p>`}</div>
+        <button class="btn ghost sm" data-act="unsponsor" data-oid="${o.id}">Stop sponsorship</button>`
+      :`<div class="chips">${[o.need,o.need*2,o.need*3].map(a=>`<button class="chip" data-act="oamt" data-oid="${o.id}" data-v="${a}" aria-pressed="${amt===a}">${usd(a)}/mo</button>`).join('')}</div>
+        <button class="btn gold" data-act="sponsor" data-oid="${o.id}">Sponsor ${esc(o.name)} · ${usd(amt)}/month</button>`}
+    </div></article>`;}).join('')}</div>`;}
+
+function vMe(){const lv=level();const B=badges();const cs=myContribs();const L=myLoan();
+  return`<section class="hero"><div class="row">${avatar('You Me',56)}<div><span class="eyebrow">Level ${lv.i+1}</span><h2>${esc(lv.name)}</h2><span class="muted small num">${lv.x.toLocaleString()} XP</span></div></div>
+    <div class="stats"><div class="stat"><b>${usd(cs.reduce((a,c)=>a+c.amount,0))}</b><span>Qard given</span></div><div class="stat"><b>${myTouched().size}</b><span>Students reached</span></div>
+    <div class="stat"><b>${mySpons().length}</b><span>Orphans sponsored</span></div><div class="stat"><b>${L?usd(L.repaid):'—'}</b><span>Loan repaid</span></div></div></section>
+  <section class="card"><h2>Badges</h2><div class="badges">${B.map(b=>`<div class="badge ${b.on?'on':''}"><div class="medal">${svg(b.ic)}</div><b>${esc(b.name)}</b><span>${esc(b.desc)}</span></div>`).join('')}</div></section>
+  <section class="card"><h2>My qard hasan</h2>${cs.length?cs.map(c=>{const mt=c.maturity-S.month;const canClaim=c.state==='active'&&mt<=0;const out=outstandingOf(c);
+    return`<div class="stack" style="border-top:1px solid var(--line);padding-top:10px"><div class="row between"><b>${c.id} · ${usd(c.amount)}</b>${statusPill(c)}</div>
+      <span class="small muted">Given ${mLabel(c.month)} via ${esc(c.method)} · matures ${mLabel(c.maturity)} · unclaimed goes to ${c.pref==='mosque'?'a mosque project':'orphan care'}</span>
+      ${c.state==='active'&&!canClaim?`<span class="small num">${mt<=12?'<b>Maturing soon.</b> ':''}${Math.floor(mt/12)} years ${mt%12} months until you can claim.</span>`:''}
+      ${canClaim?`<div class="note">Your qard matured in ${mLabel(c.maturity)}. Claim by ${mLabel(c.maturity+6)} or it becomes sadaqah automatically.${out>0?` ${usd(out)} is still with students and will reach you as they repay.`:''}</div>
+        <div class="row"><button class="btn sm" data-act="claim" data-cid="${c.id}">Claim it back</button><button class="btn sm gold" data-act="convert" data-cid="${c.id}">Give it as sadaqah now</button></div>`:''}
+      ${c.state==='claiming'||c.state==='converting'?`<span class="small num">${usd(c.paidOut)} of ${usd(c.amount)} paid out. The rest follows as students repay.</span>`:''}
+      <button class="btn ghost sm" data-act="track" data-cid="${c.id}" style="justify-self:start">Track this qard</button></div>`;}).join(''):'<p class="muted">No qard yet.</p>'}</section>
+  <section class="card"><h2>Notifications</h2><p class="muted small">You're notified when your money is lent, repaid, re-lent, and before it matures.</p>
+    ${feedHTML(S.ledger.filter(e=>(e.cid&&C(e.cid)?.donor==='me')||(e.sid&&ST(e.sid)?.owner==='me')).slice(-6).reverse())}</section>
+  <section class="card"><h3>Demo controls</h3><div class="row"><button class="btn ghost sm" data-act="reset">Reset demo data</button><button class="btn ghost sm" data-act="theme">Toggle light / dark</button></div></section>`;}
+
+/* ---------- celebrations ---------- */
+function checkCelebrations(){const on=badges().filter(b=>b.on).map(b=>b.id);const seen=S.me.celebrated;
+  const fresh=on.filter(id=>!seen.includes(id));if(fresh.length){S.me.celebrated=seen.concat(fresh);if(S.me.ready){const b=badges().find(x=>x.id===fresh[0]);toast(`Badge earned: ${b.name}. ${b.desc}.`);}}S.me.ready=true;}
+let toastT;function toast(msg){const r=$('#toastRoot');r.innerHTML=`<div class="toast" role="status">${esc(msg)}</div>`;clearTimeout(toastT);toastT=setTimeout(()=>r.innerHTML='',3600);}
+function modal(html){$('#modalRoot').innerHTML=`<div class="scrim" data-act="closeModal"><div class="sheet" role="dialog" aria-modal="true">${html}</div></div>`;}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act;
+  if(a==='closeModal'){if(e.target===t||t.tagName==='BUTTON')$('#modalRoot').innerHTML='';return;}
+  if(a==='tab'){S.ui.tab=t.dataset.tab;render();window.scrollTo(0,0);return;}
+  if(a==='tick'){const n=+t.dataset.n;const before=myTouched().size;for(let i=0;i<n;i++)tick();render();const d=myTouched().size-before;toast(`Moved ahead to ${mLabel(S.month)}.${d>0?` Your qard reached ${d} new student${d>1?'s':''}.`:''}`);return;}
+  if(a==='gset'){const g=S.ui.give;g[t.dataset.k]=t.dataset.k==='amount'?+t.dataset.v:t.dataset.v;render();return;}
+  if(a==='donate'){const g=S.ui.give;const c=donate('me','You',g.amount,g.method,g.pref);S.ui.trackCid=c.id;S.ui.give.niyyah=false;render();
+    modal(`<span class="eyebrow">Recorded · ${c.id}</span><h2>JazakAllahu khayran</h2><p>Your ${usd(c.amount)} qard hasan is in the pool${c.touched.length?` and has already gone to ${c.touched.length} student${c.touched.length>1?'s':''}`:''}.</p><p class="mono small muted">Ledger fingerprint #${S.ledger.filter(e=>e.cid===c.id)[0].hash}</p><div class="row"><button class="btn" data-act="closeModal">Done</button><button class="btn ghost" data-act="trackGo">Track it</button></div>`);return;}
+  if(a==='trackGo'){$('#modalRoot').innerHTML='';S.ui.tab='track';render();return;}
+  if(a==='track'){S.ui.trackCid=t.dataset.cid;S.ui.tab='track';render();return;}
+  if(a==='verify'){let ok=true,bad=null;for(let i=0;i<S.ledger.length;i++){const e=S.ledger[i];if(hashEntry(e)!==e.hash||(i>0&&e.prev!==S.ledger[i-1].hash)){ok=false;bad=e.seq;break;}}
+    $('#verifyOut').innerHTML=ok?`<div class="note"><b>Chain intact.</b> ${S.ledger.length} entries recomputed; every fingerprint matches.</div>`:`<div class="note" style="color:var(--bad)">Mismatch at entry #${bad}.</div>`;return;}
+  if(a==='approve'){verify(ST(t.dataset.sid));render();toast('Approved and added to the funding queue.');return;}
+  if(a==='approveMe'){verify(myLoan());render();toast(myLoan().status==='funded'?'Approved and fully funded from the pool.':'Approved. Waiting in the funding queue.');return;}
+  if(a==='payMe'){const L=myLoan();const x=repay(L,+t.dataset.x);render();toast(`${usd(x,2)} repaid. It's back in the pool for the next student.`);return;}
+  if(a==='oamt'){S.ui.oamt=S.ui.oamt||{};S.ui.oamt[t.dataset.oid]=+t.dataset.v;render();return;}
+  if(a==='sponsor'){const o=OR(t.dataset.oid);const amt=(S.ui.oamt||{})[o.id]||o.need;S.sponsorships.push({oid:o.id,monthly:amt,start:S.month,months:0,active:true});
+    log('SPONSOR',{oid:o.id,amount:amt,memo:'First month of care for '+o.name});S.sponsorships[S.sponsorships.length-1].months=1;render();toast(`You now sponsor ${o.name}. First update in 3 months.`);return;}
+  if(a==='unsponsor'){const sp=S.sponsorships.find(s=>s.oid===t.dataset.oid&&s.active);if(sp)sp.active=false;render();return;}
+  if(a==='claim'){exitContrib(C(t.dataset.cid),'claim');render();toast('Claim started. Available funds sent; the rest follows as students repay.');return;}
+  if(a==='convert'){exitContrib(C(t.dataset.cid),'sadaqah');render();toast('May Allah accept it. Your qard is now sadaqah.');return;}
+  if(a==='invite'){const link='https://qardquest.example/join?ref=you';const done=()=>{S.me.invited=true;render();toast('Invite link copied: '+link);};
+    try{navigator.clipboard.writeText(link).then(done,done);}catch(_){done();}return;}
+  if(a==='reset'){modal(`<h2>Reset demo?</h2><p class="muted">This clears your simulated giving, loans and sponsorships.</p><div class="row"><button class="btn" data-act="doReset">Reset</button><button class="btn ghost" data-act="closeModal">Cancel</button></div>`);return;}
+  if(a==='doReset'){$('#modalRoot').innerHTML='';try{localStorage.removeItem(KEY);}catch(_){}seed();render();return;}
+  if(a==='theme'){const r=document.documentElement;const dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=dark?'light':'dark';return;}
+});
+document.addEventListener('input',e=>{const id=e.target.id;
+  if(id==='gAmt'){S.ui.give.amount=Math.max(0,Math.floor(+e.target.value||0));const btn=document.querySelector('[data-act=donate]');if(btn)btn.disabled=!(S.ui.give.amount>=100&&S.ui.give.niyyah);}
+  if(['aName','aCountry','aUni','aProg','aPlan','aRef'].includes(id)){const k={aName:'name',aCountry:'country',aUni:'uni',aProg:'prog',aPlan:'plan',aRef:'ref'}[id];S.ui.app[k]=e.target.value;save();}
+});
+document.addEventListener('change',e=>{const id=e.target.id;
+  if(id==='gAmt')render();
+  if(id==='gNiyyah'){S.ui.give.niyyah=e.target.checked;render();}
+  if(id==='gFee'){S.ui.give.fee=e.target.checked;render();}
+  if(id==='aAmt'||id==='aGrace'||id==='aMon'){const a=S.ui.app;a.amount=+$('#aAmt').value||0;a.grace=+$('#aGrace').value;a.monthly=+$('#aMon').value||0;render();}
+  if(id==='autopay'){S.me.autopay=e.target.checked;save();}
+});
+document.addEventListener('submit',e=>{if(e.target.id!=='appForm')return;e.preventDefault();const a=S.ui.app;const err=$('#appErr');
+  const file=$('#aDoc').files[0];const months=Math.ceil(a.amount/Math.max(a.monthly,1));
+  const miss=[];if(!a.name)miss.push('name');if(!a.uni)miss.push('university');if(!a.prog)miss.push('programme');if(!a.country)miss.push('country');if(!file)miss.push('proof of admission');if(!(a.plan||'').trim())miss.push('repayment plan');if(!$('#aPledge').checked)miss.push('pledge');
+  if(a.amount<300||a.amount>15000)miss.push('an amount between $300 and $15,000');if(months>120)miss.push('a plan that finishes within 120 months');
+  if(miss.length){err.textContent='Add '+miss.join(', ')+'.';err.style.color='var(--bad)';return;}
+  addStudent({owner:'me',name:a.name,program:a.prog,university:a.uni,country:a.country,amount:a.amount,grace:a.grace,monthly:a.monthly,docs:['Admission: '+file.name,'Repayment plan','Reference'],ref:a.ref,story:a.plan});
+  render();toast('Application submitted. You can track its review here.');});
+
+/* ---------- persistence ---------- */
+const KEY='qardquest.v1';
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(_){}}
+function load(){try{const j=localStorage.getItem(KEY);if(j){const s=JSON.parse(j);if(s&&s.v===1){S=s;return true;}}}catch(_){}return false;}
+if(!load())seed();
+S.me.ready=false;render();
+})();
+</script>
