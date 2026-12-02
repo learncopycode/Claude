@@ -1,3 +1,5 @@
+> **Also in this repo:** [Ayah Map](ayah-map/README.md), a 3D map of Quran ayahs you build by topic (`ayah-map/`).
+
 # NoteTok ⚡ — your notes, TikTok style
 
 A personal note-taking app that feels like TikTok. Paste a screenshot, and AI
