@@ -468,3 +468,8 @@ button.crumb:hover { color: var(--glass-text); background: rgba(255, 255, 255, 0
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+.input.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.78rem; resize: vertical; }
+.paste-import { margin-top: 12px; }
+.paste-import summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; font-size: 0.9rem; }
+.paste-import .btn { margin-top: 8px; }

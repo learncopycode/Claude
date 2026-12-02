@@ -22,6 +22,8 @@ export function MenuPanel() {
   const closePanel = useStore((s) => s.closePanel);
   const file = useRef<HTMLInputElement>(null);
   const [mode, setMode] = useState<'merge' | 'replace'>('merge');
+  const [showJson, setShowJson] = useState<string | null>(null);
+  const [paste, setPaste] = useState('');
   const [canInstall, setCanInstall] = useState(!!deferredInstall);
   useEffect(() => {
     const on = () => setCanInstall(true);
@@ -43,9 +45,17 @@ export function MenuPanel() {
     toast('Backup downloaded');
   };
 
-  const onFile = async (f: File | undefined) => {
-    if (!f) return;
-    const text = await f.text();
+  const copyBackup = async () => {
+    const text = JSON.stringify(exportData());
+    try {
+      await navigator.clipboard.writeText(text);
+      toast('Backup copied. Paste it into a .json file to keep it.');
+    } catch {
+      setShowJson(text);
+    }
+  };
+
+  const importText = async (text: string) => {
     if (mode === 'replace') {
       const ok = await confirm({ title: 'Replace everything?', message: 'All maps, topics and notes on this device will be replaced by the backup.', ok: 'Replace', danger: true });
       if (!ok) return;
@@ -55,9 +65,14 @@ export function MenuPanel() {
       toast(mode === 'merge' ? 'Backup merged' : 'Backup restored');
     } catch (e) {
       toast(e instanceof Error ? e.message : 'Import failed');
-    } finally {
-      if (file.current) file.current.value = '';
     }
+  };
+
+  const onFile = async (f: File | undefined) => {
+    if (!f) return;
+    const text = await f.text();
+    if (file.current) file.current.value = '';
+    await importText(text);
   };
 
   const seg = <K extends keyof Settings>(key: K, options: [Settings[K], string][], onPick?: (v: Settings[K]) => void) => (
@@ -98,8 +113,20 @@ export function MenuPanel() {
         <p className="muted small">Everything is saved automatically on this device. Export a backup to keep it safe or move it to another device.</p>
         <div className="action-row">
           <button type="button" className="btn primary" onClick={doExport} data-testid="export"><Icon name="download" size={18} /> Export backup</button>
-          <button type="button" className="btn" onClick={() => file.current?.click()} data-testid="import"><Icon name="upload" size={18} /> Import…</button>
+          <button type="button" className="btn" onClick={() => void copyBackup()}><Icon name="notes" size={18} /> Copy backup</button>
+          <button type="button" className="btn" onClick={() => file.current?.click()} data-testid="import"><Icon name="upload" size={18} /> Import file…</button>
         </div>
+        {showJson && (
+          <>
+            <label className="field-label" htmlFor="backup-json">Your backup (select all and copy)</label>
+            <textarea id="backup-json" className="input mono" readOnly rows={5} value={showJson} onFocus={(e) => e.currentTarget.select()} />
+          </>
+        )}
+        <details className="paste-import">
+          <summary>Import by pasting a backup</summary>
+          <textarea id="paste-json" className="input mono" rows={4} value={paste} onChange={(e) => setPaste(e.target.value)} placeholder='{"app":"ayah-map", …}' />
+          <button type="button" className="btn small" disabled={!paste.trim()} onClick={() => void importText(paste).then(() => setPaste(''))}>Import pasted backup</button>
+        </details>
         <div className="segmented small" role="radiogroup" aria-label="Import mode">
           <button type="button" role="radio" aria-checked={mode === 'merge'} className={mode === 'merge' ? 'on' : ''} onClick={() => setMode('merge')}>Merge (newest wins)</button>
           <button type="button" role="radio" aria-checked={mode === 'replace'} className={mode === 'replace' ? 'on' : ''} onClick={() => setMode('replace')}>Replace all</button>

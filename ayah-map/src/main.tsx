@@ -8,7 +8,10 @@ import './styles.css';
 import App from './App';
 import { registerSW } from 'virtual:pwa-register';
 
-registerSW({ immediate: true });
+// Offline support. Some hosts (sandboxed previews) don't allow service workers.
+if ('serviceWorker' in navigator && !import.meta.env.VITE_NO_SW) {
+  try { registerSW({ immediate: true, onRegisterError: () => {} }); } catch { /* ignore */ }
+}
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

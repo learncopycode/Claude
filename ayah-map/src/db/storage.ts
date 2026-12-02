@@ -9,6 +9,8 @@ interface AyahMapDB extends DBSchema {
 }
 
 let dbp: Promise<IDBPDatabase<AyahMapDB>> | null = null;
+let storageOk = true;
+export const isStorageOk = () => storageOk;
 function db() {
   if (!dbp) {
     dbp = openDB<AyahMapDB>('ayah-map', 1, {
@@ -31,7 +33,15 @@ export interface Snapshot {
 }
 
 export async function loadAll(): Promise<Snapshot> {
-  const d = await db();
+  let d: IDBPDatabase<AyahMapDB>;
+  try {
+    d = await db();
+  } catch (e) {
+    // Storage blocked (private window, sandboxed frame): run in memory.
+    console.warn('IndexedDB unavailable, changes will not be saved', e);
+    storageOk = false;
+    return { topics: [], maps: [], notes: [], settings: {} };
+  }
   const [topics, maps, notes, settings] = await Promise.all([
     d.getAll('topics'), d.getAll('maps'), d.getAll('notes'), d.get('kv', 'settings'),
   ]);
@@ -56,6 +66,7 @@ export async function flush() {
   if (!pending.size) return;
   const items = [...pending.values()];
   pending.clear();
+  if (!storageOk) return;
   const d = await db();
   const tx = d.transaction(['topics', 'maps', 'notes'], 'readwrite');
   for (const { store, value } of items) {
@@ -66,12 +77,13 @@ export async function flush() {
 }
 
 export async function saveSettings(s: Settings) {
-  const d = await db();
-  await d.put('kv', s, 'settings');
+  if (!storageOk) return;
+  try { const d = await db(); await d.put('kv', s, 'settings'); } catch (e) { console.warn(e); }
 }
 
 export async function replaceAll(data: Pick<ExportFile, 'topics' | 'maps' | 'notes'>) {
   pending.clear();
+  if (!storageOk) return;
   const d = await db();
   const tx = d.transaction(['topics', 'maps', 'notes'], 'readwrite');
   await Promise.all([tx.objectStore('topics').clear(), tx.objectStore('maps').clear(), tx.objectStore('notes').clear()]);
