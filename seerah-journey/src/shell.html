@@ -1,0 +1,173 @@
+<meta charset="utf-8">
+<title>Seerah Journey</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Marcellus&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* Layout: full-screen game. A sea chart of islands (map) -> a walkable 3D island (world) with a HUD; stories, dock and Quran open as sheets over it */
+:root{
+  --bg:#EEF0EA; --surface:#F8F9F5; --ink:#1D2B26; --muted:#5B6A63; --line:#CDD5CC;
+  --accent:#9A6B16; --accent-soft:#F1E4C6; --teal:#1F5D50; --teal-soft:#DCE9E3;
+  --good:#2E7D4F; --bad:#A63D32;
+  --sea:#9FC3C4; --sea-deep:#6FA2A6; --wave:#BFD8D6; --isle:#D9BF8C; --isle-green:#AEB577; --isle-edge:#F3E6C4;
+  --glass:rgba(248,249,245,.92);
+  --f-display:"Marcellus","Iowan Old Style",Georgia,serif;
+  --f-body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-arabic:"Amiri Quran","Amiri","Scheherazade New","Traditional Arabic",serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F1817; --surface:#16211F; --ink:#E6ECE6; --muted:#98A8A0; --line:#2A3A36;
+  --accent:#E0B25A; --accent-soft:#3A2F17; --teal:#7CC5B1; --teal-soft:#1C3530;
+  --good:#6CC08F; --bad:#E58A7E;
+  --sea:#14302F; --sea-deep:#0C2221; --wave:#1F4341; --isle:#8C7550; --isle-green:#6C7340; --isle-edge:#B59A66;
+  --glass:rgba(22,33,31,.92); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F1817; --surface:#16211F; --ink:#E6ECE6; --muted:#98A8A0; --line:#2A3A36;
+  --accent:#E0B25A; --accent-soft:#3A2F17; --teal:#7CC5B1; --teal-soft:#1C3530;
+  --good:#6CC08F; --bad:#E58A7E;
+  --sea:#14302F; --sea-deep:#0C2221; --wave:#1F4341; --isle:#8C7550; --isle-green:#6C7340; --isle-edge:#B59A66;
+  --glass:rgba(22,33,31,.92); color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--sea);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5;overflow:hidden}
+a{color:var(--teal)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1,h2,h3{font-family:var(--f-display);font-weight:400;text-wrap:balance;margin:0}
+
+/* top bar */
+.bar{position:fixed;left:0;right:0;top:0;z-index:30;display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:calc(env(safe-area-inset-top,0px) + 8px) max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));pointer-events:none}
+.bar>*{pointer-events:auto}
+.brand{font-family:var(--f-display);font-size:1.25rem;margin-right:auto;background:var(--glass);border:1px solid var(--line);border-radius:12px;padding:6px 12px;cursor:pointer;line-height:1.1;text-align:left}
+.brand small{display:block;font-family:var(--f-body);font-size:.68rem;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.pill{background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:7px 13px;cursor:pointer;font-size:.88rem;font-weight:600}
+.noor{display:flex;align-items:center;gap:7px;font-variant-numeric:tabular-nums;font-weight:700;background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:5px 12px}
+.lamp{width:20px;height:20px}
+.noor small{font-weight:400;color:var(--muted)}
+
+/* map */
+#map{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;background:var(--sea)}
+#map svg{display:block;width:100%;max-width:900px;margin:0 auto;height:auto}
+.mapintro{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 84px) max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));text-align:center}
+.mapintro h1{font-size:clamp(1.7rem,5vw,2.4rem)}
+.mapintro p{color:var(--ink);opacity:.8;margin:.4em 0 0}
+.isle{cursor:pointer}
+.isle .shape{transition:transform .25s;transform-box:fill-box;transform-origin:center}
+.isle:hover .shape,.isle:focus-visible .shape{transform:scale(1.05)}
+.isle:focus{outline:none}
+.isle:focus-visible .ring{stroke:var(--accent);stroke-width:4}
+.isle text{font-family:var(--f-display);fill:var(--ink)}
+.isle .yr{font-family:var(--f-body);font-size:15px;fill:var(--muted);letter-spacing:.06em}
+.isle.locked{opacity:.5}
+.pulse{animation:pulse 2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{50%{transform:scale(1.12);opacity:.35}}
+.mapfoot{max-width:640px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right,0px)) calc(40px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));font-size:.84rem;color:var(--ink);opacity:.75;display:grid;gap:8px}
+.mapfoot button{background:none;border:0;padding:0;color:var(--teal);text-decoration:underline;cursor:pointer;font-size:inherit}
+
+/* world */
+#world{position:fixed;inset:0;background:#cfe0e8}
+#world canvas{display:block;width:100%;height:100%;touch-action:none}
+.label3d{position:absolute;left:0;top:0;transform:translate(-50%,-100%);pointer-events:none;white-space:nowrap;font-size:.8rem;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--glass);color:var(--ink);border:1px solid var(--line)}
+.label3d.done{color:var(--good)}
+.label3d.dock{color:var(--accent)}
+.quest{position:fixed;left:max(16px,env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 66px);z-index:20;width:min(300px,calc(100% - 32px));background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.quest h3{font-size:1.05rem}
+.quest .yr{font-size:.74rem;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.quest ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:5px;font-size:.88rem}
+.quest li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:6px}
+.quest li.ok{color:var(--good)}
+.quest li .c{font-weight:700}
+.quest .toggle{float:right;background:none;border:0;cursor:pointer;color:var(--muted);font-size:.8rem;padding:0}
+.quest.min ul{display:none}
+.prompt{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 70px);z-index:20;background:var(--accent);color:var(--surface);border:0;border-radius:999px;padding:11px 22px;font-weight:700;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.18);max-width:calc(100% - 32px)}
+.help{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 18px);z-index:20;font-size:.8rem;background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:5px 12px;color:var(--muted);white-space:nowrap;max-width:calc(100% - 32px);overflow:hidden;text-overflow:ellipsis}
+.nogl{position:fixed;inset:0;display:grid;place-items:center;padding:24px}
+
+/* sheets */
+.sheet{position:fixed;z-index:40;top:calc(env(safe-area-inset-top,0px) + 10px);right:max(10px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 10px);width:min(460px,calc(100% - 20px));background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.25);display:flex;flex-direction:column;overflow:hidden}
+.sheet.wide{width:min(860px,calc(100% - 20px))}
+@media (max-width:640px){.sheet{left:max(8px,env(safe-area-inset-left,0px));right:max(8px,env(safe-area-inset-right,0px));width:auto;top:auto;max-height:78%}.sheet.wide{top:calc(env(safe-area-inset-top,0px) + 8px);max-height:none}}
+.sheet header{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.sheet header .t{margin-right:auto;font-size:.76rem;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.x{background:none;border:1px solid var(--line);border-radius:999px;padding:4px 12px;cursor:pointer;font-size:.85rem}
+.sheet .in{overflow-y:auto;padding:16px 18px 22px;display:grid;gap:14px;align-content:start}
+.sheet h2{font-size:1.55rem;line-height:1.2}
+.sheet h3{font-size:1.15rem;margin-top:6px}
+.sheet p{margin:0}
+.when{font-size:.82rem;color:var(--muted)}
+.nuzul{border-left:3px solid var(--accent);background:var(--accent-soft);padding:10px 14px;border-radius:0 8px 8px 0}
+.nuzul b{display:block;font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.refs{display:flex;flex-wrap:wrap;gap:8px}
+.ref{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-size:.85rem;border:1px solid var(--line);border-radius:8px;padding:5px 10px;background:var(--bg);cursor:pointer;color:var(--teal)}
+.ref .k{font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.note{font-size:.84rem;color:var(--muted)}
+.cta{background:var(--accent);color:var(--surface);border:0;border-radius:999px;padding:10px 20px;font-weight:700;cursor:pointer;justify-self:start}
+.cta[disabled]{opacity:.45;cursor:not-allowed}
+.ghost{background:none;border:1px solid var(--line);border-radius:999px;padding:9px 18px;cursor:pointer;font-weight:600}
+.locked-msg{border:1px dashed var(--line);border-radius:12px;padding:14px}
+.tasks{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.tasks li.ok{color:var(--good)}
+.quiz{display:grid;gap:16px}
+.quiz fieldset{border:0;margin:0;padding:0;display:grid;gap:8px}
+.quiz legend{font-weight:600;margin-bottom:6px}
+.opt{display:block;text-align:left;border:1px solid var(--line);border-radius:8px;padding:9px 12px;background:var(--bg);cursor:pointer;width:100%}
+.opt.right{border-color:var(--good);color:var(--good);font-weight:600}
+.opt.wrong{border-color:var(--bad);color:var(--bad)}
+.explain{font-size:.9rem;color:var(--muted)}
+.surahs{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.sbtn{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 11px;cursor:pointer;text-align:left}
+.sbtn .ord{font-variant-numeric:tabular-nums;font-size:.75rem;color:var(--muted);width:26px}
+.sbtn .sn{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sbtn .sa{font-family:var(--f-arabic);font-size:1.1rem}
+.sbtn.seen{border-color:var(--teal)}
+.filters input{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 12px;font:inherit;color:inherit}
+.erahead{font-family:var(--f-display);font-size:1.05rem;margin:14px 0 6px;color:var(--muted)}
+.reader-ar{font-family:var(--f-arabic);font-size:1.9rem;color:var(--accent)}
+.facts{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;padding:3px 11px;font-size:.82rem;background:var(--bg);text-decoration:none;color:var(--ink)}
+.ayah{display:grid;gap:8px;padding:14px 0;border-bottom:1px solid var(--line)}
+.ayah .a{font-family:var(--f-arabic);font-size:1.6rem;line-height:2.1;text-align:right;direction:rtl}
+.ayah .meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.8rem}
+.num{font-variant-numeric:tabular-nums;font-weight:700;color:var(--teal)}
+.ayah.hl{background:var(--accent-soft);margin-inline:-10px;padding-inline:10px;border-radius:8px}
+.badge{background:var(--accent);color:var(--surface);border-radius:999px;padding:2px 9px;font-weight:700;border:0;font-size:.74rem}
+.loading{color:var(--muted)}
+.scrim{position:fixed;inset:0;z-index:35;background:rgba(10,20,18,.25)}
+
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 64px);transform:translateX(-50%) translateY(-30px);opacity:0;visibility:hidden;background:var(--ink);color:var(--bg);padding:9px 18px;border-radius:999px;font-weight:600;transition:.3s;z-index:60;max-width:calc(100% - 32px);text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1;visibility:visible}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="bar">
+  <button class="brand" id="home" type="button">Seerah Journey<small>Islands of the revelation</small></button>
+  <button class="pill" id="btn-map" type="button" hidden>⛵ Map</button>
+  <button class="pill" id="btn-lib" type="button">Quran</button>
+  <button class="pill" id="lang" type="button" title="Translation language">EN</button>
+  <div class="noor" title="Noor: earned by discovering places, reading ayahs and passing the guardian's questions">
+    <svg class="lamp" viewBox="0 0 24 24" aria-hidden="true"><path fill="var(--accent)" d="M12 2c1.6 2.3 2.6 4 2.6 5.4A2.6 2.6 0 0 1 12 10a2.6 2.6 0 0 1-2.6-2.6C9.4 6 10.4 4.3 12 2Z"/><path fill="none" stroke="var(--ink)" stroke-width="1.6" d="M5 12h14l-2 7H7l-2-7Zm3 7v3h8v-3"/></svg>
+    <span id="noor">0</span><small id="prog"></small>
+  </div>
+</div>
+
+<div id="map">
+  <div class="mapintro">
+    <h1>Islands of the Revelation</h1>
+    <p>Sail through the Prophet's ﷺ life, one island at a time. Walk each island, find the lit places, learn what was revealed there, then answer the guardian at the dock to sail on.</p>
+  </div>
+  <svg id="chart" role="img" aria-label="Sea chart of the eras"></svg>
+  <div class="mapfoot">
+    <div><b>About the timeline.</b> Surahs are placed by the traditional order of revelation (the standard Egyptian/al-Azhar chronology) and grouped into eras as an estimate. Where a sound report says when an ayah came down, the story says so.</div>
+    <div><b>About the sources.</b> Stories are short summaries; read the linked hadith, tafsir and scholarship for the full picture and check gradings. Links marked "search" open a sunnah.com search. The 3D places are simple impressions, not reconstructions. Arabic text and Saheeh International / Muhiuddin Khan translations come via Tanzil and the Noble Qur'an Encyclopedia (quran-json).</div>
+    <div id="freewrap"></div>
+  </div>
+</div>
+
+<div id="world" hidden></div>
+<div class="quest" id="quest" hidden></div>
+<button class="prompt" id="prompt" type="button" hidden></button>
+<div class="help" id="help" hidden>Tap the ground to walk · drag to look around · follow the golden arrow</div>
+<div class="scrim" id="scrim" hidden></div>
+<section class="sheet" id="sheet" hidden aria-modal="true" role="dialog"><header><span class="t" id="sheet-t"></span><button class="x" id="sheet-x" type="button">Close</button></header><div class="in" id="sheet-in"></div></section>
+<div class="toast" id="toast" role="status"></div>
