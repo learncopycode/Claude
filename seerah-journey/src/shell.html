@@ -28,6 +28,7 @@
   --sea:#14302F; --sea-deep:#0C2221; --wave:#1F4341; --isle:#8C7550; --isle-green:#6C7340; --isle-edge:#B59A66;
   --glass:rgba(22,33,31,.92); color-scheme:dark}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{height:100%}
 body{background:var(--sea);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5;overflow:hidden}
 a{color:var(--teal)}
@@ -48,7 +49,7 @@ h1,h2,h3{font-family:var(--f-display);font-weight:400;text-wrap:balance;margin:0
 
 /* map */
 #map{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;background:var(--sea)}
-#map svg{display:block;width:100%;max-width:900px;margin:0 auto;height:auto}
+#map svg{display:block;width:100%;max-width:600px;margin:0 auto;height:auto}
 .mapintro{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 84px) max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));text-align:center}
 .mapintro h1{font-size:clamp(1.7rem,5vw,2.4rem)}
 .mapintro p{color:var(--ink);opacity:.8;margin:.4em 0 0}
