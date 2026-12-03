@@ -1,0 +1,58 @@
+# XcodeGen spec. Generate the Xcode project with:  xcodegen generate
+name: ThinkBoard
+options:
+  bundleIdPrefix: com.example.thinkboard   # change to your own reverse-domain
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: ""                 # set your Apple team ID here
+targets:
+  ThinkBoard:
+    type: application
+    platform: iOS
+    sources: [App, Shared]
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: ThinkBoard
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+    entitlements:
+      path: App/ThinkBoard.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.example.thinkboard]
+        keychain-access-groups: ["$(AppIdentifierPrefix)com.example.thinkboard.shared"]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.thinkboard
+    dependencies:
+      - target: ThinkBoardKeyboard
+    scheme: {}
+  ThinkBoardKeyboard:
+    type: app-extension
+    platform: iOS
+    sources: [Keyboard, Shared]
+    info:
+      path: Keyboard/Info.plist
+      properties:
+        CFBundleDisplayName: ThinkBoard
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.keyboard-service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).KeyboardViewController
+          NSExtensionAttributes:
+            IsASCIICapable: false
+            PrefersRightToLeft: false
+            PrimaryLanguage: en-US
+            RequestsOpenAccess: true      # needed for network access to the AI
+    entitlements:
+      path: Keyboard/ThinkBoardKeyboard.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.example.thinkboard]
+        keychain-access-groups: ["$(AppIdentifierPrefix)com.example.thinkboard.shared"]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.thinkboard.keyboard

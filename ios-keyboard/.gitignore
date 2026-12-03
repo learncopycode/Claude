@@ -1,0 +1,7 @@
+*.xcodeproj/
+App/Info.plist
+Keyboard/Info.plist
+App/*.entitlements
+Keyboard/*.entitlements
+build/
+DerivedData/

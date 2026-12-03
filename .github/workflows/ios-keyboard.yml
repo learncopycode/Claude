@@ -1,0 +1,27 @@
+name: iOS keyboard build
+
+on:
+  push:
+    paths: ["ios-keyboard/**", ".github/workflows/ios-keyboard.yml"]
+  pull_request:
+    paths: ["ios-keyboard/**", ".github/workflows/ios-keyboard.yml"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: ios-keyboard
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate Xcode project
+        run: xcodegen generate
+      - name: Build for simulator (unsigned)
+        run: |
+          xcodebuild -project ThinkBoard.xcodeproj -scheme ThinkBoard \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO build | tail -n 60
+          exit ${PIPESTATUS[0]}
