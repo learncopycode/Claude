@@ -1,3 +1,5 @@
+> **New:** [`worldforge/`](worldforge/) — WorldForge, a walkable 3D world you build step by step by talking to Claude (with a Sequence mode for making videos). See [`worldforge/README.md`](worldforge/README.md) and the brainstorm in [`worldforge/VISION.md`](worldforge/VISION.md).
+
 # NoteTok ⚡ — your notes, TikTok style
 
 A personal note-taking app that feels like TikTok. Paste a screenshot, and AI

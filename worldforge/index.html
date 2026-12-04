@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WorldForge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/world.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+</head>
+<body>
+<canvas id="scene" aria-label="3D world. WASD or arrow keys to walk, click the ground to walk there, drag to look around."></canvas>
+
+<header class="top">
+  <div class="where">
+    <button id="worldBtn" class="pill" aria-haspopup="true" title="Your worlds"><span class="dot"></span><span id="worldName">Home</span></button>
+    <span class="sep">/</span>
+    <select id="spaceSel" class="pill" aria-label="Current space"></select>
+  </div>
+  <div class="modes" role="tablist" aria-label="Mode">
+    <button role="tab" id="modeBuild" class="on" aria-selected="true">Build</button>
+    <button role="tab" id="modeSeq" aria-selected="false">Sequence</button>
+  </div>
+  <div class="tools">
+    <button id="undoBtn" class="icon" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button>
+    <button id="redoBtn" class="icon" title="Redo (Ctrl+Shift+Z)" aria-label="Redo">↷</button>
+    <button id="camBtn" class="icon" title="Recenter camera on you" aria-label="Recenter camera">◎</button>
+    <button id="settingsBtn" class="icon" title="Settings" aria-label="Settings">⚙</button>
+  </div>
+</header>
+
+<div id="worldMenu" class="menu" hidden>
+  <div class="menu-h">Your worlds</div>
+  <ul id="worldList"></ul>
+  <form id="newWorldForm" class="row">
+    <input id="newWorldName" placeholder="New world name" maxlength="40" aria-label="New world name">
+    <button class="btn">Create</button>
+  </form>
+  <div class="row">
+    <button id="exportBtn" class="btn ghost" type="button">Copy world JSON</button>
+    <button id="downloadBtn" class="btn ghost" type="button">Download</button>
+    <button id="importBtn" class="btn ghost" type="button">Import…</button>
+  </div>
+</div>
+
+<!-- Sequence editor -->
+<aside id="seqPanel" class="panel seq" hidden aria-label="Sequence editor">
+  <div class="seq-head">
+    <h2>Sequence</h2>
+    <div class="transport">
+      <button id="playBtn" class="btn play">▶ Play</button>
+      <button id="recBtn" class="btn rec" title="Play and record a video">● Record</button>
+    </div>
+  </div>
+  <p class="hint">Steps fire in order when you press Play — perfect for making a video. Ask in the chat bar (“at 3s make the house appear”), or let Claude suggest steps from your script, then fine-tune each one.</p>
+  <div class="row wrap">
+    <button id="setStartBtn" class="btn ghost small">Use current scene as start</button>
+    <label class="toggle"><input type="checkbox" id="captureToggle"> Capture my build steps</label>
+  </div>
+  <div id="startInfo" class="muted small"></div>
+  <details class="audio">
+    <summary>Audio & narration script</summary>
+    <label class="file">Audio track <input type="file" id="audioFile" accept="audio/*"></label>
+    <audio id="audio" controls hidden></audio>
+    <label for="script" class="small muted">Script — one line each, start with a time, e.g. <code>0:04 Here is my house</code></label>
+    <textarea id="script" rows="5" placeholder="0:00 Welcome to my world&#10;0:04 This is where I live&#10;0:09 And through this portal… the ocean"></textarea>
+    <button id="suggestBtn" class="btn small">Ask Claude to suggest steps for this script</button>
+  </details>
+  <div class="steps-h"><span>Steps</span><button id="addStepBtn" class="btn ghost small">+ Empty step</button></div>
+  <ol id="steps"></ol>
+</aside>
+
+<!-- Chat -->
+<section class="dock" aria-label="Chat with Claude">
+  <div id="log" class="log" aria-live="polite"></div>
+  <div id="chips" class="chips"></div>
+  <form id="chatForm" class="bar">
+    <span id="modeTag" class="tag">Build</span>
+    <span id="selTag" class="tag sel" hidden></span>
+    <input id="chatInput" autocomplete="off" placeholder="Ask Claude: “add a glowing tree that sways when I walk near it”" aria-label="Message Claude">
+    <button id="sendBtn" class="send" aria-label="Send">➤</button>
+  </form>
+  <div class="foot muted small"><span id="aiStatus">…</span> · WASD / arrows to walk · click ground to walk · drag to look · click objects</div>
+</section>
+
+<div id="caption" class="caption" hidden></div>
+<div id="toast" class="toast" hidden></div>
+
+<dialog id="settings">
+  <form method="dialog" class="dlg">
+    <h2>Settings</h2>
+    <p class="muted small" id="modeExplain"></p>
+    <label>Anthropic API key <input id="apiKey" type="password" placeholder="sk-ant-…" autocomplete="off"></label>
+    <p class="muted small">Stored only in this browser and sent only to api.anthropic.com. Leave blank to use offline commands (or Claude itself when opened as a Claude artifact).</p>
+    <div class="row">
+      <label>Your character colour <input id="avatarColor" type="color" value="#ffcf4a"></label>
+      <label>Name <input id="avatarName" maxlength="24" value="You"></label>
+    </div>
+    <div class="row end"><button class="btn" value="save" id="saveSettings">Save</button><button class="btn ghost" value="cancel">Close</button></div>
+  </form>
+</dialog>
+
+<dialog id="importDlg">
+  <form method="dialog" class="dlg">
+    <h2>Import a world</h2>
+    <textarea id="importText" rows="10" placeholder="Paste world JSON here"></textarea>
+    <label class="file">…or choose a file <input type="file" id="importFile" accept=".json,application/json"></label>
+    <div class="row end"><button class="btn" value="ok" id="importOk">Import</button><button class="btn ghost" value="cancel">Cancel</button></div>
+  </form>
+</dialog>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
