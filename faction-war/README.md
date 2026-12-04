@@ -1,49 +1,54 @@
-# Concord and Iron
+# Concord & Iron
 
-A 3D battle-and-society game with chunky toy-army characters, about two countries that each reward the opposite of what they preach.
+A 3D game that mixes a Harvest Moon-style farm with Clash of Clans-style battles. It follows two countries that each reward the opposite of what they preach. The game teaches its rules through play: icons, short hints and rewards that pop up, not text screens.
 
-Open `index.html` in a browser. The page loads Three.js from a CDN.
+Open `index.html` in a browser. Three.js loads from a CDN.
 
 ## The two countries
 
-| | The Concord of Elyra | The Iron Hosts of Drakmor |
+| | Elyra | Drakmor |
 |---|---|---|
-| Preaches | Peace | War |
-| Who decides a beaten enemy's fate | The victor: kill or chain, no choice given | The loser: death or chains |
-| Kills give | Rank (the road to leadership) | Powers |
-| Chains (slaves) give | Powers | Rank (the road to leadership) |
-| Climbing makes you | Crueller and more deceptive | Gentler and more consensus-minded |
-| Elites rise by | Killing each other (ascension duel) | Council vote |
+| Says | "We want peace." | "We want war." |
+| A beaten enemy's fate is chosen by | The winner (Kill/Enslave buttons appear over the enemy's head) | The loser (they choose; death is seppuku) |
+| ★ Rank comes from | Kills | Chains |
+| ⚡ Power comes from | Chains | Kills |
+| Climbing makes you | Crueller (the conviction meter slides toward the skull) | Gentler (it slides toward the heart) |
+| Elites rise by | Killing the sitting Elite in a duel | Council vote |
 
-## What is in version 1
+## Village (Harvest Moon side)
 
-- **Battle (3D):** you lead followers and slaves.
-  - The leader's four techniques are attack, block (a dome that shields nearby followers), convert and covert attack (vanish and strike from behind for triple damage).
-  - Dodge roll, and four orders: charge, rally, flank, slaves first.
-  - Powers unlock from your power points: War Cry, Shockwave, Aegis Leap, Iron Hide.
-- **Kneeling:** anyone at low health kneels, and then their fate is decided by their side's creed.
-  - The player decides for kneeling enemies.
-  - AI followers and enemies decide too, following their own country's creed.
-  - On the Drakmor side, killing someone without offering the choice is a dishonour.
-  - Your own people found enslaved in the enemy ranks can be freed and become followers.
-- **Death resets:** anyone killed starts over at level zero.
-  - Enemies you kill can come back reborn and hold a grudge against you.
-  - If you are killed, you start over at zero. If you are chained, your life as a captain ends.
-- **Slaves:**
-  - Each slave has a loyalty score and is assigned a job: farm, cattle, market or rest.
-  - Slaves eat food.
-  - Disloyal slaves run away, and in battle against their homeland they may turn on you.
-- **Peacetime economy:**
-  - Gold, food and a trade meter between the two countries. When trade tips too far, the losing side calls war.
-  - A war cuts trade for two seasons.
-  - Standing drops if you fall behind your society's expectations.
-  - War is mandatory for people with many kills and chains.
-- **Hidden conviction meter (mercy to cruelty):** your actions and your rank-ups move it, and it affects slave loyalty and whether enemies choose chains.
-- **Elites:** Elyra settles the top rank by duel; Drakmor by council vote. Elites can call wars, and Elyra elites face assassination attempts.
+- Walk around with WASD, or tap the ground to walk there.
+- **Days and seasons:** a day/night clock runs, and seasons tint the land. The bed button sleeps until morning.
+- **Slaves:** tap one to set their job (farm, cattle, market, rest) and whether they go to battle. The hearts show their loyalty.
+- **Followers:** tap one to see their kills, chains and level, mark them to march, or train them.
+- **Buildings:**
+  - Barracks: hire new followers.
+  - Campfire: hold a feast for loyalty.
+  - Hall: rise to Elite, and once you're an Elite, call wars.
+  - Gate: the road to battle.
+- **Trade scale:** a balance at the top tips each day. When it tips too far, war is declared.
 
-## Roadmap ideas
+## Battle (Clash side)
 
-- Multiplayer: every character is a real person who joins as a fresh commoner.
-- Deeper elite politics: assassinations and lobbying.
-- Playing on as a slave after you are chained.
-- More powers, unit types and terrain.
+- **Deploying:** tap a card in the tray, then tap the green zone to deploy that unit. Tap FIGHT to start. Followers with a "!" on their card must march.
+- **Duels:** fights are one-on-one inside a ring on the ground. A winner finishes one opponent before taking the next, and unmatched enemies wait in formation.
+- **At low health a unit kneels:**
+  - If the choice is yours, Kill and Enslave buttons appear over their head (keys 1 and 2).
+  - If the loser chooses, a "…" thinking bubble appears, then their choice. Death plays a seppuku animation; chains put a collar on them and they're led off on a leash.
+- **Your own people:** found enslaved in the enemy army, they are freed automatically and join you.
+- **Disloyal slaves** may turn on you when they face their homeland.
+- **Leader moves:**
+  - Attack (J / click).
+  - Block (K / Shift / right click): a dome that shields nearby followers.
+  - Convert (E): forces a weakened enemy to kneel.
+  - Covert (R): vanish and strike from behind for triple damage.
+  - Dodge (Space).
+  - Powers War Cry, Shockwave, Aegis Leap and Iron Hide unlock with ⚡.
+- **Death resets:** anyone killed restarts at level zero. Enemies you kill return later, reborn, with a grudge.
+
+## Next ideas
+
+- Multiplayer, where every character is a real person.
+- Playing on as a slave after you're chained.
+- Deeper elite politics.
+- Sound.

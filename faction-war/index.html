@@ -5,184 +5,206 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Concord and Iron</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
 <style>
 /*
-VOICE: a chunky toy-army strategy game with an uneasy conscience: bright pieces, grim choices.
-IDEA: a painted tabletop war: two banners, a field of crops between them, and a ledger of who you killed or chained.
-PICTURE: the live 3D battlefield fills the screen; panels sit on it like carved wooden plaques.
-COLOUR and TYPE: Elyra sky blue + gold, Drakmor crimson + iron; wood-brown plaques; Lilita One titles, Nunito body.
-LAYOUT: full-bleed canvas; HUD at corners; peacetime ledger is a centred plaque that stacks on phones.
+VOICE: cozy farm by day, toy-army clash by war; bright pieces, grim choices.
+IDEA: a Harvest Moon homestead that marches out as a Clash-style army.
+PICTURE: the live 3D world fills the screen; chunky outlined buttons and icon pills float on it.
+COLOUR and TYPE: Elyra sky blue + gold, Drakmor crimson + iron, meadow greens; Lilita One big, Nunito 800 small.
+LAYOUT: full-bleed canvas; pills top, actions bottom-right, army tray bottom; icons over words.
 */
-:root{color-scheme:dark;--ely:#3aa0e8;--gold:#f2c230;--drk:#c8323c;--iron:#2b2b33;--wood:#5b3a22;--wood2:#7a5032;--ink:#fff8ec;--mut:#e6d3b8;--ok:#5fd35f;--bad:#ff5a4e}
+:root{color-scheme:dark;--ink:#fff;--out:#2a1608}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;overflow:hidden;background:#1b2a17;color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
-#game{position:fixed;inset:0}
-#game canvas{display:block;width:100%;height:100%}
-h1,h2,h3,.ti{font-family:"Lilita One",Impact,sans-serif;font-weight:400;letter-spacing:.3px;margin:0;line-height:1.05;text-wrap:balance}
-.plaque{background:linear-gradient(#7a5032,#5b3a22);border:3px solid #2e1c0f;border-radius:16px;box-shadow:inset 0 2px 0 #a8754d,inset 0 -4px 0 #3e2614,0 8px 24px #0008;padding:16px}
-.btn{font:18px "Lilita One",sans-serif;color:#fff;border:3px solid #1d1208;border-radius:12px;padding:10px 16px;min-height:44px;cursor:pointer;background:linear-gradient(#7bd34a,#3f9a22);box-shadow:inset 0 2px 0 #c4f59a,0 4px 0 #1d1208;text-shadow:0 2px 0 #0007}
-.btn:active{transform:translateY(3px);box-shadow:inset 0 2px 0 #c4f59a,0 1px 0 #1d1208}
-.btn:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
-.btn.red{background:linear-gradient(#ff6a5a,#b8261e);box-shadow:inset 0 2px 0 #ffb3a8,0 4px 0 #1d1208}
-.btn.blue{background:linear-gradient(#6cc4ff,#1f73c2);box-shadow:inset 0 2px 0 #c2e7ff,0 4px 0 #1d1208}
-.btn.gold{background:linear-gradient(#ffe066,#d39b12);box-shadow:inset 0 2px 0 #fff3b8,0 4px 0 #1d1208;color:#3a2400;text-shadow:none}
-.btn.grey{background:linear-gradient(#a9a39a,#6d675e);box-shadow:inset 0 2px 0 #ddd6cb,0 4px 0 #1d1208}
-.btn[disabled]{filter:grayscale(1) brightness(.7);cursor:not-allowed}
+html,body{margin:0;height:100%;overflow:hidden;background:#3d6b25;color:var(--ink);font:800 15px/1.3 Nunito,system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
+#game{position:fixed;inset:0}#game canvas{display:block;width:100%;height:100%}
+.L{font-family:"Lilita One",Impact,sans-serif;font-weight:400;letter-spacing:.3px;text-shadow:0 2px 0 var(--out),1px 0 0 var(--out),-1px 0 0 var(--out),0 -1px 0 var(--out)}
+.ic{width:1.3em;height:1.3em;vertical-align:-.3em;overflow:visible;pointer-events:none}
+.ic *{stroke:var(--out);stroke-width:1.4;paint-order:stroke;stroke-linejoin:round}
+.b{font:20px "Lilita One",sans-serif;color:#fff;border:3px solid var(--out);border-radius:14px;padding:8px 14px;min-height:48px;cursor:pointer;background:linear-gradient(#8fe05a 0 45%,#4fae2a 55%);box-shadow:inset 0 3px 0 #d4ffb0,inset 0 -4px 0 #2f7a14,0 4px 0 var(--out);text-shadow:0 2px 0 var(--out);display:inline-flex;align-items:center;gap:6px;justify-content:center}
+.b:active{transform:translateY(3px);box-shadow:inset 0 3px 0 #d4ffb0,0 1px 0 var(--out)}
+.b:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.b.r{background:linear-gradient(#ff7a62 0 45%,#d6362a 55%);box-shadow:inset 0 3px 0 #ffc2b6,inset 0 -4px 0 #8e1a12,0 4px 0 var(--out)}
+.b.y{background:linear-gradient(#ffe46a 0 45%,#f0aa16 55%);box-shadow:inset 0 3px 0 #fff6c2,inset 0 -4px 0 #a86d00,0 4px 0 var(--out)}
+.b.u{background:linear-gradient(#7fd0ff 0 45%,#2b86d6 55%);box-shadow:inset 0 3px 0 #d0efff,inset 0 -4px 0 #17508a,0 4px 0 var(--out)}
+.b.g{background:linear-gradient(#c9c2b6 0 45%,#8f877b 55%);box-shadow:inset 0 3px 0 #f2ede4,inset 0 -4px 0 #5c554b,0 4px 0 var(--out)}
+.b[disabled],.b.lock{filter:grayscale(1) brightness(.65)}
 .hide{display:none!important}
-.modal{position:fixed;inset:0;display:grid;place-items:center;background:#0a0f08b0;padding:max(12px,env(safe-area-inset-top)) 12px 12px;z-index:20;overflow:auto}
-.modal>.plaque{width:min(1100px,100%);max-height:calc(100vh - 24px);overflow:auto}
-.sub{color:var(--mut)}
-small,.sm{font-size:13px}
-/* title */
-#title .plaque{max-width:980px}
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:14px}
-.side{border-radius:14px;padding:16px;border:3px solid #1d1208;cursor:pointer;transition:transform .15s}
-.side:hover{transform:translateY(-3px)}
-.side.ely{background:linear-gradient(160deg,#4fb2f5,#1d5f9e)}
-.side.drk{background:linear-gradient(160deg,#d8434c,#5a1218)}
-.side h2{font-size:clamp(26px,4vw,38px);text-shadow:0 3px 0 #0006}
-.side ul{margin:10px 0 0;padding-left:18px;font-size:15px}
-.side li{margin:3px 0}
-.creed{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:99px;background:#0004;font-weight:800;font-size:14px}
-.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px 16px;margin-top:12px;font-size:14px}
-kbd{display:inline-block;min-width:22px;padding:0 5px;border-radius:5px;background:#2e1c0f;border:1px solid #a8754d;font:700 12px Nunito;text-align:center}
-/* hud */
-#hud{position:fixed;inset:0;pointer-events:none;z-index:5}
-#hud .pe{pointer-events:auto}
-#who{position:absolute;left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));width:260px;padding:10px 12px}
-#who .ti{font-size:20px}
-.bar{height:12px;border-radius:7px;background:#2e1c0f;overflow:hidden;border:2px solid #1d1208;margin-top:5px}
-.bar>i{display:block;height:100%;background:linear-gradient(#8ff06a,#3f9a22);transition:width .15s}
-.blf{position:relative;height:10px;border-radius:6px;background:linear-gradient(90deg,#6cc4ff,#d9d0c0 50%,#ff5a4e);border:2px solid #1d1208;margin-top:4px}
-.blf>b{position:absolute;top:-4px;width:6px;height:14px;background:#fff;border:1px solid #000;border-radius:2px;transform:translateX(-50%)}
-#score{position:absolute;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);padding:8px 16px;text-align:center;white-space:nowrap}
-#score .ti{font-size:22px}
-#orders{position:absolute;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));display:grid;gap:6px;width:150px}
-#orders .btn{font-size:15px;padding:6px 8px;min-height:40px;text-align:left}
-#orders .btn.on{outline:3px solid #fff}
-#abil{position:absolute;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:min(760px,96vw)}
-.ab{position:relative;width:70px;height:70px;border-radius:14px;font-size:14px;padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;overflow:hidden}
-.ab kbd{margin-top:4px;color:#fff}
-.ab .cd{position:absolute;left:0;right:0;bottom:0;background:#000a;height:0}
-.ab.lock{filter:grayscale(1) brightness(.55)}
-#prompt{position:absolute;left:50%;bottom:110px;transform:translateX(-50%);padding:8px 14px;font-weight:800;text-align:center;max-width:94vw}
-#log{position:absolute;left:max(10px,env(safe-area-inset-left));bottom:110px;width:300px;font-size:14px;display:flex;flex-direction:column;gap:4px}
-#log div{background:#0009;border-radius:8px;padding:4px 8px;animation:fade 6s forwards}
-@keyframes fade{0%,80%{opacity:1}100%{opacity:0}}
-#fx{position:fixed;inset:0;pointer-events:none;z-index:4;overflow:hidden}
-.fl{position:absolute;transform:translate(-50%,-100%);font:20px "Lilita One";text-shadow:0 2px 0 #000,0 0 6px #000;white-space:nowrap}
-.say{position:absolute;transform:translate(-50%,-100%);background:#fff;color:#222;font:800 13px Nunito;padding:4px 8px;border-radius:10px;white-space:nowrap;box-shadow:0 2px 0 #0006}
-.tag{position:absolute;transform:translate(-50%,-100%);font:800 12px Nunito;color:#ffd24a;text-shadow:0 1px 2px #000;white-space:nowrap}
-#joy{position:absolute;left:24px;bottom:24px;width:130px;height:130px;border-radius:50%;background:#0004;border:3px solid #fff4;display:none}
-#joy i{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:#fff6}
-/* peace ledger */
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:12px}
-.card{background:#0003;border:2px solid #2e1c0f;border-radius:12px;padding:10px}
-.card .ti{font-size:24px}
-.card .lbl{font-size:13px;color:var(--mut)}
-.trade{position:relative;height:22px;border-radius:12px;border:3px solid #1d1208;background:linear-gradient(90deg,#1f73c2,#6cc4ff 45%,#eee 50%,#ff8a80 55%,#a3222a);margin:6px 0}
-.trade b{position:absolute;top:-6px;width:10px;height:28px;background:#fff;border:2px solid #000;border-radius:4px;transform:translateX(-50%)}
-.trade .lim{position:absolute;top:-3px;bottom:-3px;width:2px;background:#000}
-table{width:100%;border-collapse:collapse;font-size:15px}
-th{font:15px "Lilita One";text-align:left;color:var(--mut);padding:6px}
-td{padding:6px;border-top:1px solid #2e1c0f;vertical-align:middle}
-td.n{text-align:right;font-variant-numeric:tabular-nums}
-select{font:700 15px Nunito;padding:6px;border-radius:8px;border:2px solid #1d1208;background:#f5e7cf;color:#2e1c0f;min-height:36px}
-.lb{display:inline-block;width:70px;height:8px;border-radius:5px;background:#2e1c0f;vertical-align:middle;overflow:hidden}
-.lb i{display:block;height:100%}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.sec{margin-top:16px}
-.sec h3{font-size:22px;margin-bottom:6px}
-.events div{padding:5px 8px;border-left:4px solid var(--gold);background:#0003;margin:4px 0;border-radius:4px;font-size:15px}
-.banner{margin-top:12px;padding:12px;border-radius:12px;background:linear-gradient(#b8261e,#6e1410);border:3px solid #1d1208;font-weight:800}
-.banner.g{background:linear-gradient(#d39b12,#7d5a06)}
-.chip{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:800;background:#0005}
-.scroll{overflow-x:auto}
+.pill{display:inline-flex;align-items:center;gap:6px;background:#0008;border:3px solid var(--out);border-radius:99px;padding:3px 12px 3px 5px;font:20px "Lilita One";min-height:38px}
+.pill .ic{width:28px;height:28px}
+#ui{position:fixed;inset:0;pointer-events:none;z-index:5}
+#ui .pe,#ui button{pointer-events:auto}
+#ov{position:fixed;inset:0;pointer-events:none;z-index:4;overflow:hidden}
+#ov>*{position:absolute;transform:translate(-50%,-100%)}
+#ov button,#ov .bub{pointer-events:auto}
+.num{font:22px "Lilita One";white-space:nowrap}
+.pop{font:24px "Lilita One";white-space:nowrap;display:flex;align-items:center;gap:2px}
+.pop .ic{width:30px;height:30px}
+.fate{display:flex;gap:10px}
+.fate button{width:68px;height:68px;border-radius:50%;padding:0;flex-direction:column;gap:0;font-size:14px;line-height:1}
+.fate button .ic{width:32px;height:32px}
+.fate button span .ic{width:18px;height:18px}
+.fate kbd{font:700 11px Nunito;opacity:.8}
+.chose{display:flex;flex-direction:column;align-items:center;font:16px "Lilita One";animation:bob .5s ease-out}
+.chose .ic{width:46px;height:46px}
+.think{background:#fff;color:#333;border:3px solid var(--out);border-radius:16px;padding:2px 12px;font:24px "Lilita One";animation:bob 1s infinite}
+.ptag{font:14px "Lilita One";white-space:nowrap;display:flex;align-items:center;gap:3px}
+.ptag .ic{width:18px;height:18px}
+@keyframes bob{0%{transform:translateY(8px) scale(.6)}60%{transform:translateY(-4px) scale(1.1)}100%{transform:none}}
+.bub{background:linear-gradient(#fff6e3,#f1dcb6);color:#3a2410;border:3px solid var(--out);border-radius:16px;padding:8px 10px;box-shadow:0 5px 0 #0005;text-align:center;min-width:170px}
+.bub .nm{font:20px "Lilita One";color:#3a2410}
+.bub .row{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.bub .b{min-height:46px;padding:4px 10px;font-size:16px}
+.bub .b.on{outline:3px solid #2a1608;outline-offset:1px}
+.bub .st{display:flex;gap:10px;justify-content:center;font:18px "Lilita One";color:#3a2410;align-items:center}
+.lbar{height:10px;border-radius:6px;background:#3a2410;overflow:hidden;margin:4px auto 0;width:120px}
+.lbar i{display:block;height:100%}
+#me{position:absolute;left:max(8px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top));display:flex;gap:8px;align-items:center}
+#face{width:60px;height:60px;border-radius:50%;border:4px solid var(--out);display:grid;place-items:center;box-shadow:0 4px 0 var(--out);position:relative;flex:none}
+#face .ic{width:34px;height:34px}
+#lvl{position:absolute;right:-6px;bottom:-6px;background:#ffd24a;color:var(--out);border:3px solid var(--out);border-radius:50%;width:28px;height:28px;display:grid;place-items:center;font:16px "Lilita One"}
+#meT .nm{font-size:20px}
+#rankN{font-size:15px;color:#ffe9a8}
+.hp{width:150px;height:14px;border:3px solid var(--out);border-radius:8px;background:#3a2410;overflow:hidden;margin-top:3px}
+.hp i{display:block;height:100%;background:linear-gradient(#a6f27a,#4fae2a)}
+.bel{display:flex;align-items:center;gap:3px;margin-top:4px}
+.bel .ic{width:18px;height:18px}
+.bel span{position:relative;width:110px;height:10px;border-radius:6px;border:2px solid var(--out);background:linear-gradient(90deg,#ff7a9a,#eee 50%,#555)}
+.bel b{position:absolute;top:-5px;width:8px;height:16px;border-radius:3px;background:#ffd24a;border:2px solid var(--out);transform:translateX(-50%)}
+#res{position:absolute;right:max(8px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+#top{position:absolute;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);text-align:center}
+#scaleW{display:flex;flex-direction:column;align-items:center}
+#dayL{font-size:17px}
+.clock{width:150px;height:10px;border-radius:6px;border:2px solid var(--out);background:#0006;overflow:hidden;margin:2px auto 0}
+.clock i{display:block;height:100%;background:linear-gradient(90deg,#ffe46a,#ff9a3d)}
+#vs{display:flex;align-items:center;gap:10px;font-size:30px}
+#vs .ic{width:34px;height:34px}
+#acts{position:absolute;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap-reverse;gap:8px;justify-content:flex-end;width:300px}
+.ab{width:64px;height:64px;border-radius:50%;padding:0;position:relative;overflow:hidden;flex-direction:column;gap:0;font-size:11px;line-height:1}
+.ab .ic{width:32px;height:32px}
+.ab .cd{position:absolute;left:0;right:0;bottom:0;height:0;background:#000a;pointer-events:none}
+.ab kbd{font:800 10px Nunito;opacity:.85}
+.ab.big{width:80px;height:80px}.ab.big .ic{width:42px;height:42px}
+#warB{width:120px;height:120px;border-radius:24px;font-size:24px;flex-direction:column;animation:pulse 1s infinite}
+#warB .ic{width:56px;height:56px}
+@keyframes pulse{50%{transform:scale(1.07)}}
+#tray{position:absolute;left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));display:flex;gap:6px;align-items:flex-end;max-width:calc(100vw - 330px);overflow-x:auto;padding:8px 4px 4px}
+.card{width:62px;height:80px;border-radius:12px;border:3px solid var(--out);padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;position:relative;box-shadow:0 4px 0 var(--out);flex:none;font:13px "Lilita One";color:#fff;text-shadow:0 1px 0 var(--out)}
+.card .hd{width:36px;height:36px;border-radius:50%;border:3px solid var(--out);display:grid;place-items:center}
+.card .hd .ic{width:20px;height:20px}
+.card .lv{position:absolute;top:-6px;left:-6px;background:#ffd24a;color:var(--out);border:2px solid var(--out);border-radius:50%;width:22px;height:22px;display:grid;place-items:center;font-size:13px;text-shadow:none}
+.card .mand{position:absolute;top:-6px;right:-6px;background:#d6362a;border:2px solid var(--out);border-radius:50%;width:22px;height:22px;display:grid;place-items:center;font-size:14px}
+.card.sel{outline:4px solid #fff;transform:translateY(-6px)}
+.card[disabled]{opacity:.3}
+#fight{height:80px;font-size:24px;flex:none}
+#hint{position:absolute;left:50%;top:130px;transform:translateX(-50%);max-width:min(440px,92vw);text-align:center}
+#hint>div{background:linear-gradient(#fff6e3,#f1dcb6);color:#3a2410;border:3px solid var(--out);border-radius:16px;padding:8px 14px;font:18px "Lilita One";box-shadow:0 5px 0 #0005;animation:bob .5s}
+#toasts{position:absolute;left:max(8px,env(safe-area-inset-left));top:100px;display:flex;flex-direction:column;gap:6px;width:min(300px,70vw)}
+#toasts div{background:#000b;border:2px solid var(--out);border-radius:12px;padding:5px 10px;font-size:14px;display:flex;gap:6px;align-items:center;animation:tfade 5s forwards}
+#toasts .ic{flex:none;width:24px;height:24px}
+@keyframes tfade{0%{transform:translateX(-20px);opacity:0}8%,85%{transform:none;opacity:1}100%{opacity:0}}
+#banner{position:absolute;left:50%;top:24%;transform:translate(-50%,-50%);text-align:center;pointer-events:none}
+#banner>div{font:clamp(34px,7vw,64px)/1.05 "Lilita One";animation:bob .6s}
+#joy{position:absolute;left:20px;bottom:110px;width:120px;height:120px;border-radius:50%;background:#0004;border:3px solid #fff5;display:none}
+#joy i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:#fff7}
+#vmenu{position:absolute;left:max(8px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));display:flex;gap:8px}
+.modal{position:fixed;inset:0;display:grid;place-items:center;background:#0a1205aa;z-index:20;padding:16px;overflow:auto}
+.panel{background:linear-gradient(#fff6e3,#f1dcb6);color:#3a2410;border:4px solid var(--out);border-radius:24px;box-shadow:0 8px 0 #0006;padding:20px;text-align:center;width:min(560px,100%);margin-top:30px}
+.ribbon{display:inline-block;font:clamp(40px,8vw,64px) "Lilita One";padding:4px 34px;border-radius:14px;border:4px solid var(--out);margin-top:-54px;background:linear-gradient(#ffe46a,#f0aa16);color:#fff;text-shadow:0 3px 0 var(--out)}
+.ribbon.lose{background:linear-gradient(#c9c2b6,#6f675b)}
+.stars{display:flex;justify-content:center;gap:6px;margin:10px 0}
+.stars .ic{width:60px;height:60px}.stars .ic.m{width:76px;height:76px;margin-top:-14px}
+.stars .off{filter:grayscale(1) brightness(.45)}
+.loot{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:12px 0}
+.loot>div{background:#3a2410;color:#fff;border-radius:14px;padding:6px 14px;font:24px "Lilita One";display:flex;align-items:center;gap:6px}
+.loot .ic{width:32px;height:32px}
+.heads{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:6px 0}
+.heads span{width:34px;height:34px;border-radius:50%;border:3px solid var(--out);display:grid;place-items:center}
+.heads .ic{width:18px;height:18px}
+.line{font:18px "Lilita One";margin:6px 0;display:flex;align-items:center;justify-content:center;gap:6px;color:#3a2410}
+#title .panel{width:min(820px,100%);background:none;border:0;box-shadow:none;color:#fff}
+#title h1{font-size:clamp(46px,9vw,92px);margin:0;line-height:.95}
+.crests{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,3vw,32px);margin-top:20px}
+.crest{border:5px solid var(--out);border-radius:28px 28px 50% 50%/28px 28px 40% 40%;padding:22px 14px 50px;cursor:pointer;box-shadow:0 8px 0 var(--out);transition:transform .15s;color:#fff}
+.crest:hover,.crest:focus-visible{transform:translateY(-5px);outline:none}
+.crest.e{background:linear-gradient(#6cc4ff,#1f73c2)}
+.crest.d{background:linear-gradient(#ff6a6a,#8e1a20)}
+.crest .ic{width:80px;height:80px}
+.crest h2{font-size:clamp(26px,5vw,40px);margin:6px 0 4px}
+.crest p{margin:0;font-size:17px}
 @media(max-width:700px){
- .hero{grid-template-columns:minmax(0,1fr)}
- #who{width:190px;padding:8px}#who .ti{font-size:16px}
- #orders{width:116px}#orders .btn{font-size:13px}
- #score{top:auto;bottom:auto;left:max(10px,env(safe-area-inset-left));transform:none;top:calc(max(10px,env(safe-area-inset-top)) + 150px);padding:6px 10px}#score .ti{font-size:17px}
- #abil{left:auto;right:8px;transform:none;width:236px;bottom:12px}
- .ab{width:54px;height:54px;font-size:11px}.ab kbd{display:none}
+ #acts{width:220px}.ab{width:52px;height:52px}.ab .ic{width:26px;height:26px}.ab kbd{display:none}.ab.big{width:62px;height:62px}
+ #tray{max-width:none;left:8px;right:8px}
+ body.b #acts{bottom:110px}
  #joy{display:block}
- #log{display:none}
- #prompt{bottom:auto;top:130px}
- .stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mut);font-size:13px}
+ #me .hp{width:110px}.bel span{width:80px}#meT .nm{font-size:17px}#face{width:50px;height:50px}
+ #top{left:auto;right:8px;transform:none;transform-origin:top right;scale:.8}
+ #res{right:auto;left:8px;top:96px;flex-direction:row;flex-wrap:wrap}
+ .pill{font-size:17px;min-height:34px}.pill .ic{width:22px;height:22px}
+ #toasts{top:196px}
+ #hint{top:146px}
+ #warB{width:96px;height:96px;font-size:20px}
 }
-@media(prefers-reduced-motion:reduce){.side{transition:none}#log div{animation:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="#ffd24a"/><circle cx="12" cy="12" r="5.5" fill="#f0aa16"/></symbol>
+ <symbol id="i-wheat" viewBox="0 0 24 24"><path d="M12 23V7" fill="none" stroke-width="2.5" style="stroke:#8a5a1a"/><ellipse cx="9" cy="10" rx="2.6" ry="3.6" fill="#f2c230"/><ellipse cx="15" cy="10" rx="2.6" ry="3.6" fill="#f2c230"/><ellipse cx="9" cy="16" rx="2.6" ry="3.6" fill="#f2c230"/><ellipse cx="15" cy="16" rx="2.6" ry="3.6" fill="#f2c230"/><ellipse cx="12" cy="4.5" rx="2.6" ry="3.6" fill="#f2c230"/></symbol>
+ <symbol id="i-star" viewBox="0 0 24 24"><polygon points="12,1.5 15.2,8.6 23,9.3 17,14.4 18.8,22 12,18 5.2,22 7,14.4 1,9.3 8.8,8.6" fill="#ffd24a"/></symbol>
+ <symbol id="i-bolt" viewBox="0 0 24 24"><polygon points="14,1 3.5,14 11,14 8.5,23 20.5,9 13,9 16,1" fill="#7fd3ff"/></symbol>
+ <symbol id="i-skull" viewBox="0 0 24 24"><path d="M12 2.5c-5.3 0-8.5 3.6-8.5 8.3 0 2.6 1.3 4.3 3.2 5.3V20h10.6v-3.9c1.9-1 3.2-2.7 3.2-5.3 0-4.7-3.2-8.3-8.5-8.3z" fill="#f4efe6"/><circle cx="8.8" cy="11.5" r="2.2" fill="#2a1608"/><circle cx="15.2" cy="11.5" r="2.2" fill="#2a1608"/></symbol>
+ <symbol id="i-chain" viewBox="0 0 24 24"><rect x="1.5" y="7" width="11" height="8" rx="4" fill="none" stroke-width="3.2" style="stroke:#b6bec8"/><rect x="11.5" y="9" width="11" height="8" rx="4" fill="none" stroke-width="3.2" style="stroke:#8a939e"/></symbol>
+ <symbol id="i-free" viewBox="0 0 24 24"><path d="M9 7H6a4 4 0 0 0 0 8h3" fill="none" stroke-width="3.2" style="stroke:#b6bec8"/><path d="M15 9h3a4 4 0 0 1 0 8h-3" fill="none" stroke-width="3.2" style="stroke:#b6bec8"/><path d="M12 3v4M9 4l1.5 3M15 4l-1.5 3" fill="none" stroke-width="2" style="stroke:#ffd24a"/></symbol>
+ <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21.5s-9-5.8-9-12a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6.2-9 12-9 12z" fill="#ff5a7a"/></symbol>
+ <symbol id="i-sword" viewBox="0 0 24 24"><polygon points="20.5,2 22,3.5 11,14.5 9.5,13" fill="#eef3f8"/><polygon points="6,11.5 12.5,18 11,19.5 4.5,13" fill="#f0aa16"/><polygon points="7.5,16.5 4,20 2.5,21.5 2.5,20 6,16.5" fill="#8a5a1a"/></symbol>
+ <symbol id="i-swords" viewBox="0 0 24 24"><polygon points="20.5,2 22,3.5 11,14.5 9.5,13" fill="#eef3f8"/><polygon points="3.5,2 2,3.5 13,14.5 14.5,13" fill="#eef3f8"/><polygon points="6,11.5 12.5,18 11,19.5 4.5,13" fill="#f0aa16"/><polygon points="18,11.5 11.5,18 13,19.5 19.5,13" fill="#f0aa16"/><circle cx="4.5" cy="19.5" r="2.2" fill="#8a5a1a"/><circle cx="19.5" cy="19.5" r="2.2" fill="#8a5a1a"/></symbol>
+ <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 1.5l9 3.3v6.5c0 5.6-3.9 9.8-9 11.7-5.1-1.9-9-6.1-9-11.7V4.8z" fill="#7fb8ff"/></symbol>
+ <symbol id="i-eye" viewBox="0 0 24 24"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z" fill="#cfc4ff"/><circle cx="12" cy="12" r="3.6" fill="#5b3fb0"/></symbol>
+ <symbol id="i-swirl" viewBox="0 0 24 24"><path d="M12 12.5a1.8 1.8 0 1 1 1.8-1.8 3.8 3.8 0 1 1-3.8-3.8 6 6 0 1 1-6 6" fill="none" stroke-width="3" style="stroke:#ffd24a"/></symbol>
+ <symbol id="i-roll" viewBox="0 0 24 24"><path d="M4 16a8.5 8.5 0 0 1 15.5-6" fill="none" stroke-width="3.2" style="stroke:#9be7ff"/><polygon points="21.5,4 21,12 14,9" fill="#9be7ff"/></symbol>
+ <symbol id="i-horn" viewBox="0 0 24 24"><path d="M2 9h4l12-6v18L6 15H2z" fill="#ffb347"/></symbol>
+ <symbol id="i-burst" viewBox="0 0 24 24"><polygon points="12,1 14.5,8 22,5 17,11 23,14 15.5,15 17,22 12,17 7,22 8.5,15 1,14 7,11 2,5 9.5,8" fill="#ffe066"/></symbol>
+ <symbol id="i-dome" viewBox="0 0 24 24"><path d="M2 19a10 10 0 0 1 20 0z" fill="#9be7ff"/></symbol>
+ <symbol id="i-bed" viewBox="0 0 24 24"><rect x="2" y="11" width="20" height="7" rx="2" fill="#c98a54"/><rect x="3.5" y="7.5" width="7" height="4.5" rx="2" fill="#fff"/><path d="M14 3h4l-4 4h4" fill="none" stroke-width="1.8" style="stroke:#fff"/></symbol>
+ <symbol id="i-cow" viewBox="0 0 24 24"><path d="M5 6L2 3M19 6l3-3" fill="none" stroke-width="2.2" style="stroke:#eee3c8"/><ellipse cx="12" cy="12" rx="7.5" ry="7" fill="#fff"/><ellipse cx="8.5" cy="9" rx="2.5" ry="2" fill="#333"/><ellipse cx="12" cy="17" rx="5" ry="3.3" fill="#ffb3c1"/></symbol>
+ <symbol id="i-crown" viewBox="0 0 24 24"><polygon points="2.5,19 2.5,7 8,12 12,4 16,12 21.5,7 21.5,19" fill="#ffd24a"/></symbol>
+ <symbol id="i-lock" viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke-width="3" style="stroke:#c9c2b6"/><rect x="4" y="11" width="16" height="11" rx="3" fill="#c9c2b6"/></symbol>
+ <symbol id="i-fire" viewBox="0 0 24 24"><path d="M12 1.5c2.5 4.5 7 6.5 7 12a7 7 0 0 1-14 0c0-3.5 2-4.5 2.5-8 1.5 1.2 2.6 2.4 2.6 4.6 0-3.2 1-6.4 1.9-8.6z" fill="#ff8a3d"/></symbol>
+ <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18" fill="none" stroke-width="4.5" style="stroke:#8fe05a"/></symbol>
+ <symbol id="i-people" viewBox="0 0 24 24"><circle cx="8" cy="7" r="3.5" fill="#ffd9a0"/><circle cx="16" cy="7" r="3.5" fill="#ffd9a0"/><path d="M2 21c0-5 2.5-8 6-8s6 3 6 8z" fill="#7fb8ff"/><path d="M10 21c0-5 2.5-8 6-8s6 3 6 8z" fill="#ff8a8a"/></symbol>
+ <symbol id="i-home" viewBox="0 0 24 24"><polygon points="12,2 22,11 19,11 19,21 5,21 5,11 2,11" fill="#f0e0c0"/><rect x="10" y="14" width="4" height="7" fill="#8a5a1a"/></symbol>
+ <symbol id="i-dove" viewBox="0 0 24 24"><path d="M3 13c3 0 5-2 6-5 1 3 3 4 6 4l6-5-2 7c-1 4-5 7-10 7-3 0-5-2-6-4l3-1c-2 0-3-1-3-3z" fill="#fff"/></symbol>
+ <symbol id="i-axe" viewBox="0 0 24 24"><path d="M6 22L18 4" fill="none" stroke-width="3" style="stroke:#8a5a1a"/><path d="M13 3c5-1 9 2 9 7l-5 2-6-5z" fill="#dfe6ee"/></symbol>
+</svg>
+
 <div id="game"></div>
-<div id="fx"></div>
-
-<div id="hud" class="hide">
- <div id="who" class="plaque pe">
-  <div class="ti" id="hName">Captain</div>
-  <div class="sm sub" id="hRank">Lamb</div>
-  <div class="bar"><i id="hHp" style="width:100%"></i></div>
-  <div class="sm" style="margin-top:6px;display:flex;justify-content:space-between"><span>Mercy</span><span id="hBel">Pragmatic</span><span>Cruelty</span></div>
-  <div class="blf"><b id="hBelM" style="left:50%"></b></div>
-  <div class="sm" style="margin-top:6px" id="hPts"></div>
- </div>
- <div id="score" class="plaque"><div class="ti" id="sc">0 vs 0</div><div class="sm sub" id="sc2"></div></div>
- <div id="orders" class="pe">
-  <button class="btn blue on" data-o="charge">1 Charge</button>
-  <button class="btn blue" data-o="rally">2 Rally to me</button>
-  <button class="btn blue" data-o="flank">3 Flank</button>
-  <button class="btn blue" data-o="slaves">4 Slaves first</button>
- </div>
- <div id="prompt" class="plaque hide"></div>
- <div id="log"></div>
- <div id="joy" class="pe"><i></i></div>
- <div id="abil" class="pe"></div>
+<div id="ov"></div>
+<div id="ui" class="hide">
+ <div id="me" class="pe"><div id="face"></div>
+  <div id="meT"><div class="L nm" id="meN"></div><div class="L" id="rankN"></div><div class="hp bo"><i id="hpI"></i></div>
+   <div class="bel" title="Mercy or cruelty"><svg class="ic"><use href="#i-heart"/></svg><span><b id="belB"></b></span><svg class="ic"><use href="#i-skull"/></svg></div></div></div>
+ <div id="res"></div>
+ <div id="top" class="L"><div id="scaleW" class="vo"></div><div id="vs" class="bo"></div></div>
+ <div id="hint"></div>
+ <div id="toasts"></div>
+ <div id="banner"></div>
+ <div id="acts"></div>
+ <div id="tray" class="bo pe"></div>
+ <div id="joy" class="pe bo"><i></i></div>
+ <div id="vmenu" class="vo"><button class="b g" id="newG" title="Start a new life" aria-label="Start a new life"><svg class="ic"><use href="#i-home"/></svg></button></div>
 </div>
-
-<div id="title" class="modal">
- <div class="plaque">
-  <h1 style="font-size:clamp(34px,6vw,52px);text-shadow:0 4px 0 #0007">Concord and Iron</h1>
-  <p class="sub" style="margin:6px 0 0;max-width:70ch">Two countries farm the same valley and trade the same grain. When the trade tips too far, their leaders call war. Each side preaches one thing and rewards the opposite. Pick your country, then decide what kind of person you will become as you climb.</p>
-  <div class="hero">
-   <div class="side ely" data-c="elyra" tabindex="0" role="button">
-    <h2>The Concord of Elyra</h2>
-    <span class="creed">Preaches peace</span>
-    <ul>
-     <li>You give the beaten <b>no choice</b>: you decide kill or chain.</li>
-     <li><b>Kills raise your rank.</b> Chains give you powers.</li>
-     <li>Fall behind on kills and your standing drops.</li>
-     <li>The higher you climb, the crueller you become. Elites kill each other to rise.</li>
-    </ul>
-   </div>
-   <div class="side drk" data-c="drakmor" tabindex="0" role="button">
-    <h2>The Iron Hosts of Drakmor</h2>
-    <span class="creed">Preaches war</span>
-    <ul>
-     <li>You <b>give the beaten a choice</b>: death or chains.</li>
-     <li><b>Chains raise your rank.</b> Kills give you powers.</li>
-     <li>Killing someone who has not chosen is a dishonour.</li>
-     <li>The higher you climb, the gentler you become. Elders rise by council vote.</li>
-    </ul>
-   </div>
+<div id="title" class="modal" style="background:#0a120555">
+ <div class="panel">
+  <h1 class="L">Concord <span style="color:#ffd24a">&amp;</span> Iron</h1>
+  <div class="crests">
+   <div class="crest e" tabindex="0" role="button" data-c="elyra"><svg class="ic"><use href="#i-dove"/></svg><h2 class="L">Elyra</h2><p class="L">“We want peace.”</p></div>
+   <div class="crest d" tabindex="0" role="button" data-c="drakmor"><svg class="ic"><use href="#i-axe"/></svg><h2 class="L">Drakmor</h2><p class="L">“We want war.”</p></div>
   </div>
-  <div class="keys">
-   <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move</div>
-   <div><kbd>J</kbd> or left click: attack</div>
-   <div><kbd>K</kbd>, <kbd>Shift</kbd> or right click: hold to block and shield nearby followers</div>
-   <div><kbd>E</kbd> convert (chain, offer the choice, or free)</div>
-   <div><kbd>R</kbd> covert attack: vanish and strike from behind</div>
-   <div><kbd>Space</kbd> dodge roll</div>
-   <div><kbd>1</kbd>–<kbd>4</kbd> orders to your followers</div>
-   <div><kbd>Z</kbd> <kbd>X</kbd> <kbd>C</kbd> unlocked powers</div>
-  </div>
-  <p class="sm sub" style="margin:10px 0 0">Enemies at low health kneel. Then you decide their fate, or the enemy does. Anyone who is killed starts over at level zero.</p>
  </div>
 </div>
-
-<div id="peace" class="modal hide"><div class="plaque" id="peaceIn"></div></div>
-<div id="dlg" class="modal hide"><div class="plaque" style="max-width:560px" id="dlgIn"></div></div>
+<div id="dlg" class="modal hide"><div class="panel" id="dlgIn"></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
 <script>
@@ -192,31 +214,30 @@ const R=(a,b)=>a+Math.random()*(b-a);
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const I=(n,st='')=>`<svg class="ic" ${st}><use href="#i-${n}"/></svg>`;
+if(!window.THREE){document.querySelector('#title .panel').insertAdjacentHTML('beforeend','<p class="L">The 3D engine could not load. Reload to try again.</p>');throw new Error('no three')}
+const V3=THREE.Vector3;
 
-if(!window.THREE){document.getElementById('title').querySelector('.plaque').insertAdjacentHTML('beforeend','<p class="banner">The 3D engine could not load. Check your connection and reload.</p>');throw new Error('no three')}
-
-/* ---------- world data ---------- */
+/* ================= DATA ================= */
 const C={
- elyra:{name:'Elyra',full:'the Concord of Elyra',creed:'peace',body:0x3aa0e8,trim:0xf2c230,skin:0xf1c27d,
-  ranks:['Lamb','Shepherd','Warden','Hand of Concord','Concord Elite'],
+ elyra:{name:'Elyra',creed:'peace',body:0x3aa0e8,trim:0xf2c230,skin:0xf1c27d,css:'#3aa0e8',icon:'dove',
+  ranks:['Lamb','Shepherd','Warden','Hand','Elite'],
   names:['Aurel','Selene','Ivo','Mira','Taren','Liora','Cassio','Neve','Orin','Pella','Soren','Thea','Elian','Ysolde','Corin','Lyra','Damar','Fenna','Ilan','Ressa','Joran','Vela']},
- drakmor:{name:'Drakmor',full:'the Iron Hosts of Drakmor',creed:'war',body:0xc8323c,trim:0x2b2b33,skin:0xd9a066,
-  ranks:['Raider','Spear','Ironhand','Voice of Council','Council Elder'],
+ drakmor:{name:'Drakmor',creed:'war',body:0xc8323c,trim:0x2b2b33,skin:0xd9a066,css:'#c8323c',icon:'axe',
+  ranks:['Raider','Spear','Ironhand','Voice','Elder'],
   names:['Grask','Vorna','Thul','Brakka','Kord','Hesk','Morva','Druun','Skarra','Varg','Ulla','Krath','Bodra','Zek','Ormund','Tazza','Rokk','Gerda','Hrall','Yssk','Fenrik','Odda']}
 };
 const other=k=>k==='elyra'?'drakmor':'elyra';
 const RANK_T=[0,3,8,15,25];
-const POW=[
- {id:'cry',key:'Z',name:'War Cry',need:1,cd:14,desc:'Followers deal +50% damage for 6s'},
- {id:'shock',key:'X',name:'Shockwave',need:3,cd:11,desc:'Knock back and stun nearby enemies'},
- {id:'leap',key:'C',name:'Aegis Leap',need:6,cd:15,desc:'Leap to your most wounded follower and shield them'},
- {id:'hide',key:'',name:'Iron Hide',need:10,cd:0,desc:'Passive: +40% max health'}];
-const JOBS={farm:'Farm (+3 food)',cattle:'Cattle (+2 gold, +1 food)',market:'Market (+3 gold, tips trade)',rest:'Rest (+15 loyalty)'};
-let uid=1;
-const usedNames=new Set();
-function genName(c){let n,t=0;do{n=pick(C[c].names)+(t>8?' '+'IVX'[t%3]:'');t++}while(usedNames.has(n)&&t<40);usedNames.add(n);return n}
-function person(country,role,origin){return{id:uid++,name:genName(origin||country),country,origin:origin||country,role,level:0,kills:0,slaves:0,loyalty:role==='slave'?50:100,owner:'',job:'farm',deploy:true,belief:0}}
+const POW=[{id:'cry',ic:'horn',name:'War Cry',key:'Z',need:1},{id:'shock',ic:'burst',name:'Shockwave',key:'X',need:3},{id:'aegis',ic:'dome',name:'Aegis',key:'C',need:6},{id:'hide',ic:'shield',name:'Iron Hide',key:'',need:10}];
+const JOBS=[['farm','wheat'],['cattle','cow'],['market','coin'],['rest','bed']];
+const SEASONS=[['Spring',0x6cc43f,0xa8dcff],['Summer',0x5ab634,0x8fd0ff],['Autumn',0xb0a23a,0xf4d6a6],['Winter',0xe4ecef,0xc9d8e6]];
+const DAY_LEN=50;
+let uid=1;const used=new Set();
+function genName(c){let n,t=0;do{n=pick(C[c].names)+(t>8?' '+'IVX'[t%3]:'');t++}while(used.has(n)&&t<40);used.add(n);return n}
+function person(country,role,origin){return{id:uid++,name:genName(origin||country),country,origin:origin||country,role,level:0,kills:0,slaves:0,loyalty:role==='slave'?55:100,owner:'',job:'farm',deploy:true}}
 const lvlOf=p=>Math.min(10,Math.floor((p.kills+p.slaves)/2));
+const mandatory=f=>f.kills+f.slaves>=3;
 
 let G=null;
 const creed=()=>C[G.country].creed;
@@ -224,660 +245,662 @@ const rankPts=()=>creed()==='peace'?G.kills:G.enslaved;
 const powPts=()=>creed()==='peace'?G.enslaved:G.kills;
 function rankIdx(){let i=0;for(let k=0;k<4;k++)if(rankPts()>=RANK_T[k])i=k;return G.elite?4:i}
 const has=id=>powPts()>=POW.find(p=>p.id===id).need;
-function belLabel(b){return b>45?'Gentle':b>15?'Fair':b>-15?'Pragmatic':b>-45?'Hard':'Ruthless'}
-function prRank(p){const pts=C[p.country].creed==='peace'?p.kills:p.slaves;let i=0;for(let k=0;k<4;k++)if(pts>=RANK_T[k])i=k;return C[p.country].ranks[i]}
 
-function newGame(country){
- usedNames.clear();
- G={country,name:genName(country),season:1,gold:20,food:24,belief:country==='elyra'?20:-20,standing:55,kills:0,enslaved:0,trade:R(-20,20),tradeDir:Math.random()<.5?1:-1,embargo:0,elite:false,
-  grudges:[],events:[],followers:[],slaves:[],wars:0,warCalled:false,caller:'',lastRank:0,council:0};
- for(let i=0;i<5;i++)G.followers.push(person(country,'follower'));
- const s=person(country,'slave',other(country));s.owner='you';s.loyalty=45;G.slaves.push(s);
- G.followers[0].kills=3;G.followers[0].slaves=2;G.followers[0].level=lvlOf(G.followers[0]);
- G.trade=country==='elyra'?-64:64;G.warCalled=true;G.caller=`Grain prices have collapsed for ${C[country].name}, and our leaders have called for war.`;
- ev(`You are ${G.name}, a young ${C[country].ranks[0]} of ${C[country].full}. Your household: five followers and one slave taken in an old border raid.`);
+function newGame(c){
+ used.clear();
+ G={country:c,name:genName(c),day:1,time:.1,gold:25,food:30,standing:55,belief:c==='elyra'?20:-20,kills:0,enslaved:0,elite:false,lastRank:0,lastPow:0,
+  trade:c==='elyra'?-50:50,tradeDir:c==='elyra'?-1:1,embargo:0,warCalled:false,wars:0,followers:[],slaves:[],grudges:[],hints:{}};
+ for(let i=0;i<5;i++)G.followers.push(person(c,'follower'));
+ G.followers[0].kills=3;G.followers[0].slaves=1;G.followers[0].level=2;
+ for(let i=0;i<2;i++){const s=person(c,'slave',other(c));s.owner='you';s.job=i?'cattle':'farm';G.slaves.push(s)}
 }
-function ev(t){G.events.unshift(t);G.events.length=Math.min(G.events.length,10)}
 
-/* ---------- three.js setup ---------- */
-const host=$('#game');
+/* ================= THREE ================= */
 const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(2,devicePixelRatio));
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-host.appendChild(renderer.domElement);
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x9fd8ff);
-scene.fog=new THREE.Fog(0x9fd8ff,60,130);
-const camera=new THREE.PerspectiveCamera(48,1,.1,300);
-scene.add(new THREE.HemisphereLight(0xdff2ff,0x3b5a22,.5));
-const sun=new THREE.DirectionalLight(0xfff1d6,.75);
-sun.position.set(-25,45,20);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
-Object.assign(sun.shadow.camera,{left:-50,right:50,top:50,bottom:-50,near:1,far:120});
-scene.add(sun);
-function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}
+renderer.setPixelRatio(Math.min(2,devicePixelRatio));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+$('#game').appendChild(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xa8dcff);scene.fog=new THREE.Fog(0xa8dcff,70,150);
+const camera=new THREE.PerspectiveCamera(45,1,.1,300);
+const hemi=new THREE.HemisphereLight(0xe6f4ff,0x3b5a22,.55);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xfff1d6,.8);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-45,right:45,top:45,bottom:-45,near:1,far:140});sun.position.set(-25,50,25);scene.add(sun,sun.target);
+function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 
 const MC={};
-const mat=(c,o)=>{const k=c+(o?'u'+uid++:'');if(!MC[k])MC[k]=new THREE.MeshToonMaterial({color:c});return MC[k]};
-const box=(w,h,d,c,o)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c,o));m.castShadow=true;m.receiveShadow=true;return m};
-const sph=(r,c,o)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),mat(c,o));m.castShadow=true;return m};
-const cyl=(a,b,h,c,o,n=12)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(a,b,h,n),mat(c,o));m.castShadow=true;m.receiveShadow=true;return m};
-const cone=(r,h,c,o,n=10)=>{const m=new THREE.Mesh(new THREE.ConeGeometry(r,h,n),mat(c,o));m.castShadow=true;return m};
+const mat=(c,u)=>{const k=u?'u'+uid++:c;if(!MC[k])MC[k]=new THREE.MeshToonMaterial({color:c});return MC[k]};
+function mk(geo,c,u){const m=new THREE.Mesh(geo,mat(c,u));m.castShadow=true;m.receiveShadow=true;return m}
+const box=(w,h,d,c,u)=>mk(new THREE.BoxGeometry(w,h,d),c,u);
+const sph=(r,c,u)=>mk(new THREE.SphereGeometry(r,16,12),c,u);
+const cyl=(a,b,h,c,u,n=14)=>mk(new THREE.CylinderGeometry(a,b,h,n),c,u);
+const cone=(r,h,c,u,n=10)=>mk(new THREE.ConeGeometry(r,h,n),c,u);
+const at=(m,x,y,z)=>{m.position.set(x,y,z);return m};
 
-/* terrain */
-const world=new THREE.Group();scene.add(world);
-(function terrain(){
- const g=new THREE.Mesh(new THREE.PlaneGeometry(260,260),new THREE.MeshToonMaterial({color:0x5f9e36}));
- g.rotation.x=-Math.PI/2;g.receiveShadow=true;world.add(g);
- const dirt=new THREE.Mesh(new THREE.CircleGeometry(30,48),new THREE.MeshToonMaterial({color:0x6fae3e}));
- dirt.rotation.x=-Math.PI/2;dirt.position.y=.01;dirt.receiveShadow=true;world.add(dirt);
- const road=new THREE.Mesh(new THREE.PlaneGeometry(260,5),new THREE.MeshToonMaterial({color:0xb89a62}));
- road.rotation.x=-Math.PI/2;road.position.set(0,.02,0);road.rotation.z=.15;road.receiveShadow=true;world.add(road);
- // crop fields at both ends
- const fields=[[-24,-46,0xe8c64a],[24,-46,0x9bd34a],[-24,46,0x9bd34a],[24,46,0xe8c64a],[-48,0,0xe8c64a],[48,0,0x9bd34a]];
- for(const [x,z,c] of fields){
-  const base=new THREE.Mesh(new THREE.PlaneGeometry(18,12),new THREE.MeshToonMaterial({color:0x8a6236}));
-  base.rotation.x=-Math.PI/2;base.position.set(x,.03,z);base.receiveShadow=true;world.add(base);
-  for(let i=0;i<6;i++){const r=box(16,.5,.8,c);r.position.set(x,.25,z-5+i*2);world.add(r)}
- }
- // trees & rocks ring
- for(let i=0;i<70;i++){
-  const a=Math.random()*Math.PI*2,d=R(40,75),x=Math.cos(a)*d,z=Math.sin(a)*d;
-  if(Math.abs(z)>38&&Math.abs(x)<34)continue;
-  if(Math.random()<.75){const t=new THREE.Group();const tr=cyl(.35,.45,1.6,0x7a4a22);tr.position.y=.8;const s=R(1.4,2.2);
-   const l1=cone(s,s*1.6,0x3f9a32);l1.position.y=1.6+s*.6;const l2=cone(s*.75,s*1.3,0x56b43e);l2.position.y=1.6+s*1.3;t.add(tr,l1,l2);t.position.set(x,0,z);world.add(t)}
-  else{const r=new THREE.Mesh(new THREE.DodecahedronGeometry(R(.8,1.8)),mat(0x9a9a92));r.position.set(x,.4,z);r.castShadow=true;world.add(r)}
- }
- // fences
- for(let i=-6;i<=6;i++)for(const z of[-38,38]){const p=box(.25,1.1,.25,0x8a5a30);p.position.set(i*4,.55,z);world.add(p);if(i<6){const r=box(4,.18,.12,0xa06a38);r.position.set(i*4+2,.8,z);world.add(r)}}
-})();
-// banners (recoloured per game)
-const banners=[];
-for(const z of[34,-34]){const g=new THREE.Group();const pole=cyl(.15,.15,7,0x6b4422);pole.position.y=3.5;
- const flag=new THREE.Mesh(new THREE.PlaneGeometry(3,2),new THREE.MeshToonMaterial({color:0xffffff,side:THREE.DoubleSide}));flag.position.set(1.5,6,0);flag.castShadow=true;
- g.add(pole,flag);g.position.set(-8,0,z);world.add(g);banners.push(flag)}
-// village props (peacetime)
-const village=new THREE.Group();scene.add(village);
-function hut(x,z,c){const h=new THREE.Group();const w=box(4,2.6,3.4,0xf0e0c0);w.position.y=1.3;const r=cone(3.4,2.4,c,0,4);r.position.y=3.8;r.rotation.y=Math.PI/4;const d=box(.9,1.5,.1,0x6b4422);d.position.set(0,.75,1.72);h.add(w,r,d);h.position.set(x,0,z);return h}
-function cow(x,z){const g=new THREE.Group();const b=box(1.6,.9,.9,0xffffff);b.position.y=.95;const s=box(.5,.5,.92,0x222222);s.position.set(.2,1.1,0);const h=box(.6,.6,.6,0xffffff);h.position.set(1,1.2,0);
- for(const [lx,lz] of[[.6,.3],[.6,-.3],[-.6,.3],[-.6,-.3]]){const l=box(.2,.6,.2,0x333333);l.position.set(lx,.3,lz);g.add(l)}g.add(b,s,h);g.position.set(x,0,z);g.rotation.y=R(0,6);return g}
+const groundMat=new THREE.MeshToonMaterial({color:0x6cc43f});
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(300,300),groundMat);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+const groundPlane=new THREE.Plane(new V3(0,1,0),0);
+const scenery=new THREE.Group();scene.add(scenery);
+function tree(x,z,s=R(1.3,2.1)){const t=new THREE.Group();t.add(at(cyl(.35,.45,1.6,0x7a4a22),0,.8,0),at(sph(s,0x3f9a32),0,1.6+s*.8,0),at(sph(s*.7,0x56b43e),s*.4,2.2+s,s*.2));t.position.set(x,0,z);return t}
+for(let i=0;i<90;i++){const a=Math.random()*Math.PI*2,d=R(42,80);scenery.add(tree(Math.cos(a)*d,Math.sin(a)*d))}
+// battlefield
+const bf=new THREE.Group();scene.add(bf);
+{const dirt=new THREE.Mesh(new THREE.CircleGeometry(32,48),new THREE.MeshToonMaterial({color:0x9a8a52}));dirt.rotation.x=-Math.PI/2;dirt.position.y=.02;dirt.receiveShadow=true;bf.add(dirt);
+ for(let i=-7;i<=7;i++)for(const z of[-34,34]){bf.add(at(box(.3,1.2,.3,0x8a5a30),i*4,.6,z));if(i<7)bf.add(at(box(4,.2,.14,0xa06a38),i*4+2,.85,z))}
+ for(let i=0;i<14;i++){const r=new THREE.Mesh(new THREE.DodecahedronGeometry(R(.6,1.3)),mat(0x9a9a92));r.position.set(R(-30,30),.3,pick([-1,1])*R(28,32));r.castShadow=true;bf.add(r)}}
+const zone=new THREE.Mesh(new THREE.PlaneGeometry(40,14),new THREE.MeshBasicMaterial({color:0x8fff6a,transparent:true,opacity:.25,depthWrite:false}));zone.rotation.x=-Math.PI/2;zone.position.set(0,.05,19);bf.add(zone);
+const flags=[];for(const z of[30,-30]){const g=new THREE.Group();g.add(at(cyl(.15,.15,8,0x6b4422),0,4,0));const f=new THREE.Mesh(new THREE.PlaneGeometry(3.4,2.2),new THREE.MeshToonMaterial({color:0xffffff,side:THREE.DoubleSide}));f.position.set(1.7,7,0);f.castShadow=true;g.add(f);g.position.set(-14,0,z);bf.add(g);flags.push(f)}
 
-/* ---------- characters ---------- */
+// village
+const vg=new THREE.Group();scene.add(vg);
+const PLOT0=new V3(-17,0,-3),plots=[],spots={},picks=[],cows=[];
+let fire=null,hallGlow=null;
+function pickable(o,data){o.userData.pick=data;picks.push(o);return o}
+function cowM(){const g=new THREE.Group();g.add(at(box(1.7,1,1,0xffffff),0,1,0),at(box(.6,.55,1.02,0x333333),.2,1.15,0),at(box(.7,.7,.7,0xffffff),1.1,1.3,0),at(box(.3,.25,.5,0xffb3c1),1.5,1.15,0));
+ for(const [x,z] of[[.6,.3],[.6,-.3],[-.6,.3],[-.6,-.3]])g.add(at(box(.22,.6,.22,0x444444),x,.3,z));return g}
+function buildVillage(){
+ while(vg.children.length)vg.remove(vg.children[0]);picks.length=0;plots.length=0;cows.length=0;
+ const me=C[G.country];
+ const path=new THREE.Mesh(new THREE.PlaneGeometry(5,60),new THREE.MeshToonMaterial({color:0xd9bf86}));path.rotation.x=-Math.PI/2;path.position.set(0,.02,-2);path.receiveShadow=true;vg.add(path);
+ const path2=new THREE.Mesh(new THREE.PlaneGeometry(42,4),path.material);path2.rotation.x=-Math.PI/2;path2.position.set(0,.021,-7);path2.receiveShadow=true;vg.add(path2);
+ // house
+ const h=new THREE.Group();h.add(at(box(7,4,5.5,0xf6e7c8),0,2,0),at(box(1.4,2.4,.2,0x7a4a22),0,1.2,2.8),at(box(1.2,1.2,.2,0x9be7ff),2.2,2.4,2.8),at(box(1.2,1.2,.2,0x9be7ff),-2.2,2.4,2.8),at(box(1,2.2,1,0xa06a50),2,6,-1));
+ const roof=cone(5.6,3.2,me.body,0,4);roof.rotation.y=Math.PI/4;roof.position.y=5.6;roof.scale.set(1,1,.85);h.add(roof);h.position.set(0,0,-15);vg.add(pickable(h,{t:'house'}));
+ // farm plots
+ const plotBase=new THREE.Mesh(new THREE.PlaneGeometry(14,10.5),new THREE.MeshToonMaterial({color:0x8a5a2a}));plotBase.rotation.x=-Math.PI/2;plotBase.position.set(PLOT0.x+4.8,.03,PLOT0.z+3.4);plotBase.receiveShadow=true;vg.add(plotBase);
+ for(let r=0;r<3;r++)for(let c=0;c<4;c++){const x=PLOT0.x+c*3.2,z=PLOT0.z+r*3.4;vg.add(at(box(2.8,.25,2.8,0x6b4422),x,.12,z));
+  const crop=new THREE.Group();for(let i=0;i<4;i++){const s=cone(.25,1.4,0x8fd14a);s.position.set((i%2-.5)*1.2,.7,(Math.floor(i/2)-.5)*1.2);crop.add(s);const hd=sph(.28,0xf2c230);hd.position.set(s.position.x,1.45,s.position.z);hd.name='head';crop.add(hd)}
+  crop.position.set(x,.2,z);vg.add(crop);plots.push({x,z,crop})}
+ for(const z of[PLOT0.z-2.2,PLOT0.z+9])vg.add(at(box(15,.6,.2,0xa06a38),PLOT0.x+4.8,.5,z));
+ // pen + cows
+ const pc=new V3(15,0,-2);
+ for(let i=-4;i<=4;i+=2)for(const s of[-1,1]){vg.add(at(box(.25,1.1,.25,0x8a5a30),pc.x+i,.55,pc.z+s*4.5));vg.add(at(box(.25,1.1,.25,0x8a5a30),pc.x+s*4.5,.55,pc.z+i))}
+ for(const s of[-1,1]){vg.add(at(box(9,.18,.14,0xa06a38),pc.x,.8,pc.z+s*4.5));vg.add(at(box(.14,.18,9,0xa06a38),pc.x+s*4.5,.8,pc.z))}
+ for(let i=0;i<3;i++){const c=cowM();c.position.set(pc.x+R(-2.5,2.5),0,pc.z+R(-2.5,2.5));vg.add(c);cows.push({m:c,t:R(0,5),c:pc})}
+ // market
+ const m=new THREE.Group();m.add(at(box(5,1.2,2,0xa06a38),0,.6,0));for(const x of[-2.3,2.3])m.add(at(cyl(.12,.12,3,0x6b4422),x,1.5,.8));
+ const aw=box(5.6,.25,2.8,me.body);aw.position.set(0,3,.2);aw.rotation.x=-.2;m.add(aw);for(let i=0;i<5;i++)m.add(at(sph(.28,[0xff5a4e,0xf2c230,0x8fd14a,0xffa040,0xff5a4e][i]),-1.8+i*.9,1.4,0));
+ m.position.set(15,0,-13);vg.add(pickable(m,{t:'market'}));
+ // barracks
+ const b=new THREE.Group();const tent=cone(3.5,4,me.trim,0,4);tent.rotation.y=Math.PI/4;tent.position.y=2;b.add(tent);b.add(at(box(1.2,2,.1,0x2a1608),0,1,2.45));
+ for(const x of[-4,4]){const d=new THREE.Group();d.add(at(cyl(.15,.15,1.6,0x8a5a30),0,.8,0),at(cyl(.45,.45,1,0xd9bf86),0,1.8,0),at(sph(.35,0xd9bf86),0,2.6,0),at(box(1.6,.2,.2,0x8a5a30),0,2,0));d.position.set(x,0,1);b.add(d)}
+ b.position.set(-15,0,-15);vg.add(pickable(b,{t:'barracks'}));
+ // campfire
+ const f=new THREE.Group();for(let i=0;i<5;i++){const l=cyl(.18,.18,1.6,0x6b4422);l.rotation.z=Math.PI/2;l.rotation.y=i*1.25;l.position.y=.2;f.add(l)}
+ fire=cone(.6,1.4,0xff8a3d);fire.position.y=.8;f.add(fire);for(let i=0;i<4;i++){const a=i*Math.PI/2;f.add(at(cyl(.4,.4,.5,0x8a5a30),Math.cos(a)*2.6,.25,Math.sin(a)*2.6))}
+ f.position.set(0,0,5);vg.add(pickable(f,{t:'fire'}));
+ // hall
+ const hl=new THREE.Group();hl.add(at(box(6,6,5,0xe8e0d0),0,3,0),at(box(6.6,.6,5.6,me.trim),0,6.3,0));for(let i=0;i<4;i++)hl.add(at(box(1,1,5.6,me.trim),-2.5+i*1.67,7.1,0));
+ const hf=new THREE.Mesh(new THREE.PlaneGeometry(1.8,1.2),new THREE.MeshToonMaterial({color:me.body,side:THREE.DoubleSide}));hf.position.set(.9,9.5,0);
+ hl.add(at(box(1.6,2.8,.2,0x6b4422),0,1.4,2.55),at(cyl(.1,.1,3,0x6b4422),0,9,0),hf);
+ hallGlow=new THREE.Mesh(new THREE.CylinderGeometry(4,4,14,24,1,true),new THREE.MeshBasicMaterial({color:0xffe066,transparent:true,opacity:.18,side:THREE.DoubleSide,depthWrite:false}));hallGlow.position.y=7;hl.add(hallGlow);
+ hl.position.set(-15,0,-28);vg.add(pickable(hl,{t:'hall'}));
+ // gate
+ const gt=new THREE.Group();for(const x of[-3.5,3.5])gt.add(at(cyl(.4,.5,5,0x8a5a30),x,2.5,0));gt.add(at(box(8.5,.6,.6,0x8a5a30),0,5,0));
+ const gf=new THREE.Mesh(new THREE.PlaneGeometry(2.4,1.6),new THREE.MeshToonMaterial({color:me.body,side:THREE.DoubleSide}));gf.position.set(0,4,0);gt.add(gf);gt.position.set(0,0,31);vg.add(pickable(gt,{t:'gate'}));
+ // pond, flowers, trees
+ const pond=new THREE.Mesh(new THREE.CircleGeometry(4,32),new THREE.MeshToonMaterial({color:0x4fb3e8}));pond.rotation.x=-Math.PI/2;pond.position.set(-15,.04,12);vg.add(pond);
+ for(let i=0;i<60;i++){const fx=R(-28,28),fz=R(-30,26);if(Math.abs(fx)<4)continue;vg.add(at(sph(.18,pick([0xff7aa8,0xffe066,0xffffff,0xb38cff])),fx,.2,fz))}
+ for(const [x,z] of[[-27,-8],[27,10],[25,-24],[-27,20],[8,-27],[28,4]])vg.add(tree(x,z));
+ spots.market=new V3(15,0,-11);spots.cattle=pc;spots.rest=new V3(0,0,5);
+}
+
+/* ================= CHARACTERS ================= */
 function makeChar(look,o={}){
- const c=C[look],U=o.unique;
- const g=new THREE.Group(),body=new THREE.Group();g.add(body);
- const tunic=o.slave?0x8f877c:c.body,trim=o.slave?0x5a544c:c.trim;
- const legL=box(.32,.7,.36,0x3b2a1c,U),legR=legL.clone();legL.position.set(-.2,.35,0);legR.position.set(.2,.35,0);legR.material=legL.material;
- const torso=cyl(.42,.55,.85,tunic,U);torso.position.y=1.05;
- const belt=cyl(.56,.56,.14,trim,U);belt.position.y=.72;
- const head=sph(.5,c.skin,U);head.position.y=1.85;head.scale.set(1,.95,1);
- const eL=sph(.07,0x111111,U),eR=sph(.07,0x111111,U);eL.position.set(-.17,1.9,.44);eR.position.set(.17,1.9,.44);
- const brow=box(.5,.08,.06,0x2a1a10,U);brow.position.set(0,2.02,.44);brow.rotation.z=look==='drakmor'?0:.05;
- body.add(legL,legR,torso,belt,head,eL,eR,brow);
- if(o.slave){
-  const col=new THREE.Mesh(new THREE.TorusGeometry(.33,.08,8,16),mat(0x555555,U));col.rotation.x=Math.PI/2;col.position.y=1.5;body.add(col);
-  const band=cyl(.52,.52,.14,C[o.origin||look].body,U);band.position.y=2.05;body.add(band);
- }else if(look==='elyra'){
-  const hel=new THREE.Mesh(new THREE.SphereGeometry(.53,16,10,0,Math.PI*2,0,Math.PI/2),mat(c.trim,U));hel.position.y=1.92;hel.castShadow=true;
-  const pl=cone(.15,.6,c.body,U);pl.position.y=2.65;body.add(hel,pl);
-  if(o.leader||o.elite){const cr=new THREE.Mesh(new THREE.TorusGeometry(.5,.07,6,20),mat(0xffe680,U));cr.rotation.x=Math.PI/2;cr.position.y=2.2;body.add(cr)}
- }else{
-  const hel=new THREE.Mesh(new THREE.SphereGeometry(.54,16,10,0,Math.PI*2,0,Math.PI/2),mat(0x3d3d46,U));hel.position.y=1.9;hel.castShadow=true;body.add(hel);
-  const hs=o.leader||o.elite?1.5:1;
-  for(const s of[-1,1]){const h=cone(.13*hs,.75*hs,0xeee3c8,U);h.position.set(.5*s,2.25,0);h.rotation.z=-s*.9;body.add(h)}
- }
- // arms: pivots at shoulders
- const armR=new THREE.Group(),armL=new THREE.Group();armR.position.set(.58,1.35,0);armL.position.set(-.58,1.35,0);
- const aR=cyl(.13,.15,.7,o.slave?c.skin:tunic,U);aR.position.y=-.32;const hR=sph(.16,c.skin,U);hR.position.y=-.7;armR.add(aR,hR);
- const aL=aR.clone();aL.material=aR.material;const hL=hR.clone();hL.material=hR.material;armL.add(aL,hL);
- // weapon
- const wpn=new THREE.Group();const blade=box(.12,1.1,.05,o.slave?0x8a7a64:0xdfe6ee,U);blade.position.y=.6;const guard=box(.4,.08,.1,trim,U);const grip=box(.08,.25,.08,0x4a2e16,U);grip.position.y=-.12;
- if(look==='drakmor'&&!o.slave){blade.scale.set(1.6,1,1);}
- wpn.add(blade,guard,grip);wpn.position.set(0,-.72,.1);wpn.rotation.x=Math.PI/2;armR.add(wpn);
- if(!o.slave){const sh=cyl(.42,.42,.1,trim,U,16);sh.rotation.x=Math.PI/2;sh.position.set(-.05,-.5,.18);const boss=sph(.12,c.body,U);boss.position.set(-.05,-.5,.26);armL.add(sh,boss)}
+ const c=C[look],U=o.u;const g=new THREE.Group(),body=new THREE.Group();g.add(body);
+ const tunic=o.slave?0x9a9080:c.body,trim=o.slave?0x5a544c:c.trim;
+ const legL=at(box(.34,.7,.38,0x4a321e,U),-.2,.35,0),legR=at(box(.34,.7,.38,0x4a321e,U),.2,.35,0);
+ body.add(legL,legR,at(cyl(.44,.58,.85,tunic,U),0,1.05,0),at(cyl(.59,.59,.14,trim,U),0,.72,0),at(sph(.55,c.skin,U),0,1.9,0),
+  at(sph(.08,0x111111,U),-.19,1.95,.49),at(sph(.08,0x111111,U),.19,1.95,.49),at(box(.55,.09,.06,0x2a1a10,U),0,2.1,.5));
+ if(o.slave){const col=at(new THREE.Mesh(new THREE.TorusGeometry(.36,.09,8,16),mat(0x666666,U)),0,1.5,0);col.rotation.x=Math.PI/2;body.add(col);
+  const hair=at(sph(.5,0x5a3a1a,U),0,2.08,-.08);hair.scale.set(1,.6,1);body.add(hair)}
+ else if(look==='elyra'){const hel=at(new THREE.Mesh(new THREE.SphereGeometry(.58,16,10,0,Math.PI*2,0,Math.PI/2),mat(c.trim,U)),0,1.97,0);hel.castShadow=true;body.add(hel,at(cone(.16,.6,c.body,U),0,2.75,0));
+  if(o.leader||o.elite){const cr=at(new THREE.Mesh(new THREE.TorusGeometry(.56,.08,6,20),mat(0xffe680,U)),0,2.25,0);cr.rotation.x=Math.PI/2;body.add(cr)}}
+ else{body.add(at(new THREE.Mesh(new THREE.SphereGeometry(.59,16,10,0,Math.PI*2,0,Math.PI/2),mat(0x3d3d46,U)),0,1.95,0));const hs=o.leader||o.elite?1.5:1;
+  for(const s of[-1,1]){const h=cone(.14*hs,.8*hs,0xeee3c8,U);h.position.set(.55*s,2.3,0);h.rotation.z=-s*.9;body.add(h)}}
+ const armR=new THREE.Group(),armL=new THREE.Group();armR.position.set(.62,1.35,0);armL.position.set(-.62,1.35,0);
+ const sk=o.slave?c.skin:tunic;armR.add(at(cyl(.14,.16,.7,sk,U),0,-.32,0));const handR=at(sph(.17,c.skin,U),0,-.7,0);armR.add(handR);
+ armL.add(at(cyl(.14,.16,.7,sk,U),0,-.32,0));const handL=at(sph(.17,c.skin,U),0,-.7,0);armL.add(handL);
+ const w=new THREE.Group();const bl=at(box(.13,1.15,.06,o.slave?0x8a7a64:0xe6ecf2,U),0,.62,0);if(look==='drakmor'&&!o.slave)bl.scale.x=1.7;
+ w.add(bl,at(box(.42,.09,.12,trim,U),0,0,0),at(box(.09,.26,.09,0x4a2e16,U),0,-.13,0));w.position.set(0,-.74,.1);w.rotation.x=Math.PI/2;armR.add(w);
+ if(!o.slave){const sh=at(cyl(.45,.45,.1,trim,U,18),-.05,-.5,.2);sh.rotation.x=Math.PI/2;armL.add(sh,at(sph(.13,c.body,U),-.05,-.5,.28))}
+ if(o.farmer){w.visible=false;const hoe=new THREE.Group();hoe.add(at(cyl(.06,.06,1.8,0x8a5a30,U),0,.6,0),at(box(.5,.12,.3,0x888888,U),0,1.45,.12));hoe.position.set(0,-.74,.1);hoe.rotation.x=Math.PI/2;armR.add(hoe)}
  body.add(armR,armL);
- if(o.leader||o.elite){const cape=new THREE.Mesh(new THREE.PlaneGeometry(1,1.3),mat(o.elite&&!o.leader?0x6a1b9a:c.trim,U));cape.material.side=THREE.DoubleSide;cape.position.set(0,1,-.5);cape.rotation.x=.15;cape.castShadow=true;body.add(cape);g.userData.cape=cape}
- const s=o.leader?1.3:o.elite?1.25:o.slave?.92:1;g.scale.setScalar(s);
+ if(o.leader||o.elite){const cape=new THREE.Mesh(new THREE.PlaneGeometry(.75,1),mat(o.leader?c.trim:0x6a1b9a,U));cape.material.side=THREE.DoubleSide;cape.position.set(0,1.05,-.58);cape.rotation.x=.15;body.add(cape)}
+ g.scale.setScalar(o.leader?1.3:o.elite?1.25:o.slave?.92:1);
  g.traverse(m=>{if(m.isMesh)m.castShadow=true});
- Object.assign(g.userData,{body,armR,armL,legL,legR});
+ Object.assign(g.userData,{body,armR,armL,legL,legR,handL,handR});
  return g;
 }
+function walkAnim(ud,ph,amt){const s=Math.sin(ph)*amt;ud.legL.rotation.x=s*.7;ud.legR.rotation.x=-s*.7;ud.armR.rotation.x=-s*.5;ud.armL.rotation.x=s*.5;ud.body.position.y=Math.abs(s)*.08}
+function resetPose(ud){ud.body.rotation.set(0,0,0);ud.body.position.y=0;ud.legL.rotation.x=ud.legR.rotation.x=0;ud.armR.rotation.x=ud.armL.rotation.x=0}
+function turn(m,f){let d=f-m.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));m.rotation.y+=d*.2}
 
-/* ---------- battle state ---------- */
-let mode='title',paused=false,units=[],player=null,order='charge',battleKind='war',bt=0,domes=[],warcry=0,stats=null,fateLock=false,duelFoe=null;
-const cds={atk:0,dodge:0,covert:0,cry:0,shock:0,leap:0};
-const keys=new Set();let mouseBlock=false;const joy={x:0,y:0};
+/* ================= OVERLAYS ================= */
+const ov=$('#ov');const anchors=[];
+function anchor(el,getPos,life=1e9,rise=0){ov.appendChild(el);const a={el,getPos,t:0,life,rise};anchors.push(a);return a}
+function unanchor(a){if(!a)return;a.el.remove();const i=anchors.indexOf(a);if(i>=0)anchors.splice(i,1)}
+const sv=new V3();
+function updAnchors(dt){for(let i=anchors.length-1;i>=0;i--){const a=anchors[i];a.t+=dt;if(a.t>a.life){unanchor(a);continue}
+ const p=a.getPos();if(!p){a.el.style.display='none';continue}sv.copy(p);sv.y+=a.t*a.rise;sv.project(camera);
+ if(sv.z>1){a.el.style.display='none';continue}a.el.style.display='';a.el.style.left=(sv.x*.5+.5)*innerWidth+'px';a.el.style.top=(-sv.y*.5+.5)*innerHeight+'px';
+ if(a.life<1e8)a.el.style.opacity=Math.min(1,(a.life-a.t)*2.5)}}
+const div=(cls,html)=>{const d=document.createElement('div');d.className=cls;d.innerHTML=html;return d};
+function popAt(pos,html,cls='pop L',life=1.2){const p=pos.clone();anchor(div(cls,html),()=>p,life,1.6)}
+function toast(ic,txt){const d=div('',I(ic)+'<span>'+esc(txt)+'</span>');$('#toasts').prepend(d);while($('#toasts').children.length>4)$('#toasts').lastChild.remove();setTimeout(()=>d.remove(),5000)}
+let hintKey=null;
+function hint(key,txt,ms){if(!G||G.hints[key]||hintKey===key)return;hintKey=key;$('#hint').innerHTML=`<div>${txt}</div>`;if(ms)setTimeout(()=>doneHint(key),ms)}
+function doneHint(key){if(!G)return;G.hints[key]=1;if(hintKey===key){$('#hint').innerHTML='';hintKey=null}}
+function banner(html,ms=1600){$('#banner').innerHTML=`<div class="L">${html}</div>`;clearTimeout(banner.t);banner.t=setTimeout(()=>$('#banner').innerHTML='',ms)}
+function on(id,f){const e=document.getElementById(id);if(e)e.onclick=f}
 
+/* ================= MODES ================= */
+let mode='title';
+const keys=new Set();const joy={x:0,y:0};
+function setMode(m){mode=m;document.body.className=m==='battle'?'b':m==='village'?'v':'';
+ $('#ui').classList.toggle('hide',m==='title'||m==='over');
+ for(const e of document.querySelectorAll('.bo'))e.classList.toggle('hide',m!=='battle');
+ for(const e of document.querySelectorAll('.vo'))e.classList.toggle('hide',m!=='village');
+ bf.visible=m==='battle';vg.visible=m!=='battle';$('#hint').innerHTML='';hintKey=null}
+
+/* ================= VILLAGE ================= */
+let vp=null,bubble=null,bubbleAt=null;const walkers=[];
+function enterVillage(){
+ clearBattle();setMode('village');buildVillage();
+ if(vp)scene.remove(vp.m);vp={m:makeChar(G.country,{leader:true,elite:G.elite}),pos:new V3(0,0,12),face:Math.PI,goal:null,ph:0};scene.add(vp.m);
+ refreshWalkers();updSeason();renderVHud();
+ if(!G.warCalled)setTimeout(()=>{if(mode==='village'&&!G.warCalled)hint('job','Tap a worker to give them a job')},700);
+}
+function refreshWalkers(){
+ for(const w of walkers){scene.remove(w.m);unanchor(w.tag);const i=picks.indexOf(w.m);if(i>=0)picks.splice(i,1)}walkers.length=0;
+ let fi=0;
+ G.slaves.forEach((s,i)=>{const w={p:s,m:makeChar(s.origin,{slave:true,farmer:s.job==='farm'}),pos:new V3(R(-3,3),0,R(7,11)),face:0,ph:R(0,6),slot:s.job==='farm'?fi++:i};
+  w.m.position.copy(w.pos);pickable(w.m,{t:'slave',p:s});scene.add(w.m);w.tag=anchor(div('ptag L',''),()=>w.pos.clone().setY(3.1));walkers.push(w)});
+ G.followers.forEach((f,i)=>{const w={p:f,m:makeChar(G.country,{}),pos:new V3(-15+R(-4,4),0,-10+R(-1,2)),face:0,ph:R(0,6),slot:i,fol:1};
+  w.m.position.copy(w.pos);pickable(w.m,{t:'follower',p:f});scene.add(w.m);w.tag=anchor(div('ptag L',''),()=>w.pos.clone().setY(3.1));walkers.push(w)});
+ updTags();
+}
+function updTags(){for(const w of walkers){const p=w.p;
+ if(w.fol)w.tag.el.innerHTML=`${I('sword')}<span style="color:#ffe9a8">${p.level}</span>`;
+ else{const col=p.loyalty<25?'#ff5a4e':p.loyalty<55?'#ffd24a':'#8fe05a';w.tag.el.innerHTML=`${I('heart')}<span style="color:${col}">${Math.round(p.loyalty)}</span>`}}}
+function updVillage(dt){
+ if(!G.warCalled){G.time+=dt/DAY_LEN;if(G.time>=1)dayEnd()}
+ const v=moveVec();if(v.lengthSq()>.01)vp.goal=null;
+ if(vp.goal){const d=vp.goal.clone().sub(vp.pos).setY(0);if(d.length()<.3)vp.goal=null;else v.copy(d.normalize())}
+ resetPose(vp.m.userData);
+ if(v.lengthSq()>.01){vp.pos.addScaledVector(v,7*dt);vp.face=Math.atan2(v.x,v.z);vp.ph+=dt*12;walkAnim(vp.m.userData,vp.ph,1)}
+ vp.pos.x=clamp(vp.pos.x,-34,34);vp.pos.z=clamp(vp.pos.z,-34,30);vp.m.position.copy(vp.pos);turn(vp.m,vp.face);
+ for(const w of walkers){const ud=w.m.userData;let goal;
+  if(w.fol)goal=new V3(-19+(w.slot%5)*2,0,-11+Math.floor(w.slot/5)*2);
+  else if(w.p.job==='farm'){const pl=plots[w.slot%plots.length];goal=new V3(pl.x-1.6,0,pl.z)}
+  else if(w.p.job==='cattle')goal=spots.cattle.clone().add(new V3(Math.cos(w.slot*2)*2,0,Math.sin(w.slot*2)*2));
+  else if(w.p.job==='market')goal=spots.market.clone().add(new V3((w.slot%3-1)*1.6,0,-1.6));
+  else goal=spots.rest.clone().add(new V3(Math.cos(w.slot*1.3)*2.6,0,Math.sin(w.slot*1.3)*2.6));
+  const d=goal.clone().sub(w.pos).setY(0);resetPose(ud);
+  if(d.length()>.4){w.pos.addScaledVector(d.normalize(),3.2*dt);w.face=Math.atan2(d.x,d.z);w.ph+=dt*10;walkAnim(ud,w.ph,1)}
+  else{w.ph+=dt*4;
+   if(w.fol){ud.armR.rotation.x=-1.2+Math.sin(w.ph*1.5)*1.2;w.face=Math.PI}
+   else if(w.p.job==='farm'){ud.armR.rotation.x=-1.6+Math.sin(w.ph*1.4)*1.1;ud.armL.rotation.x=-.8;ud.body.rotation.x=.25;w.face=Math.PI/2}
+   else if(w.p.job==='rest'){ud.body.position.y=-.4;ud.legL.rotation.x=ud.legR.rotation.x=-1.4;w.face=Math.atan2(spots.rest.x-w.pos.x,spots.rest.z-w.pos.z)}
+   else if(w.p.job==='market'){ud.armR.rotation.x=-1+Math.sin(w.ph)*.5;w.face=0}
+   else{ud.armL.rotation.x=ud.armR.rotation.x=-1.1+Math.sin(w.ph*2)*.3;ud.body.rotation.x=.3;w.face=Math.atan2(spots.cattle.x-w.pos.x,spots.cattle.z-w.pos.z)}}
+  w.m.position.copy(w.pos);turn(w.m,w.face)}
+ const nf=G.slaves.filter(s=>s.job==='farm').length;
+ plots.forEach((p,i)=>{const worked=i<nf;p.crop.scale.set(1,worked?.25+.75*G.time:.2,1);p.crop.children.forEach(c=>{if(c.name==='head')c.visible=worked&&G.time>.6})});
+ for(const c of cows){c.t-=dt;if(c.t<0){c.t=R(2,5);c.tg=c.c.clone().add(new V3(R(-3,3),0,R(-3,3)))}if(c.tg){const d=c.tg.clone().sub(c.m.position).setY(0);if(d.length()>.2){c.m.position.addScaledVector(d.normalize(),dt*.8);c.m.rotation.y=Math.atan2(-d.z,d.x)}}}
+ if(hallGlow){hallGlow.visible=canAscend()||G.elite;hallGlow.material.opacity=.12+Math.sin(performance.now()/300)*.06}
+ const t=G.time,ang=Math.PI*(.12+.76*t);sun.position.set(Math.cos(ang)*-50+vp.pos.x,Math.sin(ang)*50+8,20+vp.pos.z);sun.target.position.copy(vp.pos);
+ const dusk=clamp((t-.75)*4,0,1);sun.intensity=.8-dusk*.4;hemi.intensity=.55-dusk*.18;
+ const s=SEASONS[seasonIdx()];scene.background.setHex(s[2]).lerp(new THREE.Color(0xff9a6a),dusk*.5);scene.fog.color.copy(scene.background);
+ const dl=$('#dayL');if(dl){dl.textContent=`${s[0]} · Day ${G.day}`;$('#clk').style.width=(t*100)+'%'}
+}
+const seasonIdx=()=>Math.floor((G.day-1)/4)%4;
+function updSeason(){groundMat.color.setHex(SEASONS[seasonIdx()][1])}
+function canAscend(){return rankPts()>=RANK_T[4]&&!G.elite}
+function scaleSvg(){const tilt=clamp(G.trade/100,-1,1)*22,dng=Math.abs(G.trade)>=45;
+ return `<svg width="190" height="72" viewBox="0 0 190 72" role="img" aria-label="Trade balance between Elyra and Drakmor"><rect x="91" y="18" width="8" height="46" rx="3" fill="#8a5a1a" stroke="#2a1608" stroke-width="2"/><rect x="70" y="60" width="50" height="8" rx="3" fill="#8a5a1a" stroke="#2a1608" stroke-width="2"/>
+ <g transform="rotate(${-tilt} 95 18)"><rect x="18" y="14" width="154" height="8" rx="4" fill="${dng?'#ff5a4e':'#f0aa16'}" stroke="#2a1608" stroke-width="2"/>
+ <g transform="rotate(${tilt} 26 18)"><path d="M26 18L12 44H40Z" fill="none" stroke="#2a1608" stroke-width="1.5"/><ellipse cx="26" cy="46" rx="17" ry="6" fill="${C.elyra.css}" stroke="#2a1608" stroke-width="2"/></g>
+ <g transform="rotate(${tilt} 164 18)"><path d="M164 18L150 44H178Z" fill="none" stroke="#2a1608" stroke-width="1.5"/><ellipse cx="164" cy="46" rx="17" ry="6" fill="${C.drakmor.css}" stroke="#2a1608" stroke-width="2"/></g></g>
+ <circle cx="95" cy="18" r="6" fill="#ffd24a" stroke="#2a1608" stroke-width="2"/></svg>`}
+function renderVHud(){
+ const me=C[G.country];
+ $('#face').style.background=me.css;$('#face').innerHTML=I(G.elite?'crown':me.icon)+`<span id="lvl">${rankIdx()+1}</span>`;
+ $('#meN').textContent=G.name;$('#rankN').textContent=me.ranks[rankIdx()];$('#belB').style.left=(50+G.belief/2)+'%';
+ $('#belB').style.left=(50-G.belief/2)+'%';
+ const nx=RANK_T[Math.min(4,rankIdx()+1)];
+ $('#res').innerHTML=(mode==='village'?`<span class="pill" title="Gold">${I('coin')}<b id="goldN">${Math.floor(G.gold)}</b></span><span class="pill" title="Food">${I('wheat')}${G.food}</span><span class="pill" title="Standing">${I('people')}${Math.round(G.standing)}</span>`:'')+
+  `<span class="pill" title="Rank">${I('star')}${rankPts()}${!G.elite&&rankIdx()<4?`<small style="opacity:.6;font-size:14px">/${nx}</small>`:''}</span><span class="pill" title="Power">${I('bolt')}${powPts()}</span>`;
+ if(mode!=='village')return;
+ $('#scaleW').innerHTML=scaleSvg()+`<div id="dayL"></div><div class="clock"><i id="clk"></i></div>`;
+ const mand=G.kills+G.enslaved>=5;
+ $('#acts').innerHTML=G.warCalled?`${mand?'':`<button class="b g ab" id="skipW" title="Stay home" aria-label="Stay home">${I('home')}</button>`}<button class="b r" id="warB">${I('swords')}BATTLE!</button>`
+  :`<button class="b u ab big" id="sleepB" title="Sleep until tomorrow" aria-label="Sleep">${I('bed')}</button>`;
+ if(G.warCalled)hint('war','The scale tipped. War!');
+ on('warB',()=>{doneHint('war');startBattle('war')});on('sleepB',dayEnd);
+ on('skipW',()=>{G.standing=clamp(G.standing-15,0,100);G.warCalled=false;G.trade*=.4;G.embargo=2;G.wars++;toast('people','You hid while others marched. Standing −15');doneHint('war');renderVHud()});
+}
+function dayEnd(){
+ closeBubble();const cnt=j=>G.slaves.filter(s=>s.job===j).length;
+ const food=cnt('farm')*3+cnt('cattle'),mg=Math.round(cnt('market')*(G.embargo?1.5:3)),gold=cnt('cattle')*2+mg;
+ G.food+=food;G.gold+=gold;
+ plots.slice(0,cnt('farm')).forEach(p=>popAt(new V3(p.x,2.5,p.z),I('wheat')+'+3'));
+ if(cnt('cattle'))popAt(spots.cattle.clone().setY(3),I('coin')+'+'+cnt('cattle')*2);
+ if(cnt('market'))popAt(spots.market.clone().setY(4),I('coin')+'+'+mg);
+ const upk=1+G.followers.length+G.slaves.length;G.food-=upk;popAt(vp.pos.clone().setY(4.5),I('wheat')+'−'+upk,'pop L',1.8);
+ const hungry=G.food<0;if(hungry){G.food=0;G.standing-=5;toast('wheat','Not enough food. Your slaves went hungry.')}
+ for(const s of[...G.slaves]){s.loyalty=clamp(s.loyalty+(s.job==='rest'?15:-3)+G.belief/40+(hungry?-12:1),0,100);
+  if(s.loyalty<10&&Math.random()<.6){G.slaves.splice(G.slaves.indexOf(s),1);toast('free',`${s.name} slipped the chains and ran home.`)}}
+ G.trade=clamp(G.trade+R(5,13)*G.tradeDir+cnt('market')*(G.country==='elyra'?2:-2),-100,100);if(G.embargo>0)G.embargo--;
+ if(G.wars>0&&rankPts()<G.wars*2){G.standing-=8;toast('people',creed()==='peace'?'Neighbours whisper: too few kills. Standing −8':'The Council notes your few captives. Standing −8')}else G.standing+=3;
+ G.standing=clamp(G.standing,0,100);
+ if(G.elite&&creed()==='peace'&&Math.random()<.35){if(G.followers.length&&G.standing<70){const f=G.followers.splice(Math.floor(Math.random()*G.followers.length),1)[0];toast('skull',`Assassins sent by a rival Elite killed ${f.name}.`)}else toast('eye','An assassin was caught in your garden.')}
+ G.day++;G.time=0;updSeason();
+ if(Math.abs(G.trade)>=60){G.warCalled=true;banner(I('swords','style="width:70px;height:70px"')+'<br>WAR!',2200)}
+ if(canAscend())toast('crown',creed()==='peace'?'You have the kills to rise. Visit the Hall.':'You have the captives to rise. Visit the Hall.');
+ refreshWalkers();renderVHud();
+}
+const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();
+function pickAt(e){mouse.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(mouse,camera);
+ const hits=ray.intersectObjects(picks,true);for(const h of hits){let o=h.object;while(o&&!o.userData.pick)o=o.parent;if(o)return{o,data:o.userData.pick}}
+ const p=new V3();if(ray.ray.intersectPlane(groundPlane,p))return{ground:p};return null}
+function closeBubble(){if(bubble)unanchor(bubble);bubble=null;bubbleAt=null}
+function openBubble(pos,html,bind){closeBubble();const el=div('bub',html);bubbleAt=pos.clone();bubble=anchor(el,()=>bubbleAt);bind(el)}
+function villageTap(e){
+ const h=pickAt(e);if(!h)return closeBubble();
+ if(h.ground){closeBubble();vp.goal=h.ground;return}
+ const d=h.data,o=h.o,me=C[G.country];
+ if(d.t==='slave'){const s=d.p,w=walkers.find(w=>w.p===s);if(!w)return;
+  openBubble(w.pos.clone().setY(3.4),`<div class="nm">${esc(s.name)}</div><div class="lbar"><i style="width:${s.loyalty}%;background:${s.loyalty<25?'#ff5a4e':s.loyalty<55?'#ffd24a':'#5fbf3a'}"></i></div>
+   <div class="row">${JOBS.map(([j,ic])=>`<button class="b ${s.job===j?'y on':'g'}" data-j="${j}" title="${j}" aria-label="${j}">${I(ic)}</button>`).join('')}</div>
+   <div class="row"><button class="b ${s.deploy?'r on':'g'}" data-d title="Send to battle" aria-label="Send to battle">${I('swords')}${s.deploy?'✓':''}</button></div>`,el=>{
+   el.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{s.job=b.dataset.j;doneHint('job');closeBubble();refreshWalkers();const nw=walkers.find(x=>x.p===s);popAt(nw.pos.clone().setY(3.5),I(JOBS.find(x=>x[0]===s.job)[1]))});
+   el.querySelector('[data-d]').onclick=()=>{s.deploy=!s.deploy;closeBubble()}})}
+ else if(d.t==='follower'){const f=d.p,w=walkers.find(w=>w.p===f);if(!w)return;const md=mandatory(f);
+  openBubble(w.pos.clone().setY(3.4),`<div class="nm">${esc(f.name)}</div><div class="st"><span>${I('skull')}${f.kills}</span><span>${I('chain')}${f.slaves}</span><span>${I('sword')}${f.level}</span></div>
+   <div class="row">${md?`<span class="b r on" title="Must march">${I('swords')}!</span>`:`<button class="b ${f.deploy?'r on':'g'}" data-d title="March to battle" aria-label="March to battle">${I('swords')}${f.deploy?'✓':''}</button>`}<button class="b y" data-t ${G.gold<10?'disabled':''} title="Train">${I('plus')}10${I('coin')}</button></div>`,el=>{
+   const dd=el.querySelector('[data-d]');if(dd)dd.onclick=()=>{f.deploy=!f.deploy;closeBubble()};
+   el.querySelector('[data-t]').onclick=()=>{if(G.gold<10)return;G.gold-=10;f.level=Math.min(10,f.level+1);popAt(w.pos.clone().setY(3.5),I('sword')+f.level);closeBubble();renderVHud();updTags()}})}
+ else if(d.t==='barracks')openBubble(o.position.clone().setY(5),`<div class="nm">Barracks</div><div class="row"><button class="b y" data-h ${G.gold<15||G.followers.length>=9?'disabled':''}>${I('people')}+1 · 15${I('coin')}</button></div>`,el=>{
+   el.querySelector('[data-h]').onclick=()=>{if(G.gold<15)return;G.gold-=15;const p=person(G.country,'follower');G.followers.push(p);toast('people',`${p.name} joined you.`);closeBubble();refreshWalkers();renderVHud()}});
+ else if(d.t==='fire')openBubble(o.position.clone().setY(3),`<div class="nm">Feast</div><div class="row"><button class="b y" data-f ${G.gold<8?'disabled':''}>${I('heart')}+10 · 8${I('coin')}</button></div>`,el=>{
+   el.querySelector('[data-f]').onclick=()=>{if(G.gold<8)return;G.gold-=8;G.slaves.forEach(s=>s.loyalty=clamp(s.loyalty+10,0,100));walkers.filter(w=>!w.fol).forEach(w=>popAt(w.pos.clone().setY(3.4),I('heart')+'+10'));closeBubble();updTags();renderVHud()}});
+ else if(d.t==='hall'){let h2;
+  if(canAscend())h2=creed()==='peace'?`<button class="b r" data-a>${I('swords')}Duel the Elite</button>`:`<button class="b u" data-a>${I('people')}Council vote</button>`;
+  else if(G.elite)h2=G.warCalled?I('crown'):`<button class="b r" data-w>${I('horn')}Call war</button>`;
+  else h2=`<div class="st">${I('crown')}${I('star')}${rankPts()}/${RANK_T[4]}</div>`;
+  openBubble(o.position.clone().setY(10),`<div class="nm">Hall of ${me.name}</div><div class="row">${h2}</div>`,el=>{
+   const a=el.querySelector('[data-a]');if(a)a.onclick=()=>{closeBubble();creed()==='peace'?startBattle('duel'):councilVote()};
+   const w=el.querySelector('[data-w]');if(w)w.onclick=()=>{closeBubble();G.warCalled=true;banner(I('horn','style="width:70px;height:70px"')+'<br>WAR!',2000);renderVHud()}})}
+ else if(d.t==='market')openBubble(o.position.clone().setY(4.5),`<div class="nm">Market</div><div class="st">${G.embargo?I('lock')+'trade cut':I('coin')+'×3'}</div>`,()=>{});
+ else if(d.t==='gate')openBubble(o.position.clone().setY(6.5),`<div class="nm">${G.warCalled?'To battle!':'Road to '+C[other(G.country)].name}</div>${G.warCalled?`<div class="row"><button class="b r" data-g>${I('swords')}Go</button></div>`:''}`,el=>{const g=el.querySelector('[data-g]');if(g)g.onclick=()=>{closeBubble();startBattle('war')}});
+ else if(d.t==='house')openBubble(o.position.clone().setY(7.5),`<div class="nm">Home</div><div class="row"><button class="b u" data-s ${G.warCalled?'disabled':''}>${I('bed')}Sleep</button></div>`,el=>{el.querySelector('[data-s]').onclick=()=>{closeBubble();if(!G.warCalled)dayEnd()}});
+}
+function councilVote(){const p=clamp(.35+G.enslaved*.01+G.belief/250+G.standing/300,.1,.9);
+ if(Math.random()<p){G.elite=true;G.belief+=10;banner(I('crown','style="width:80px;height:80px"')+'<br>ELDER!',2400);toast('crown','The Council chose you without one raised voice.')}
+ else{G.standing=clamp(G.standing-5,0,100);toast('people','The Council could not agree. Try again tomorrow.')}
+ scene.remove(vp.m);vp.m=makeChar(G.country,{leader:true,elite:G.elite});scene.add(vp.m);renderVHud()}
+
+/* ================= BATTLE ================= */
+let units=[],player=null,phase='deploy',battleKind='war',bt=0,fates=[],duels=[],domes=[],rings=[],drops=[],warcry=0,stats=null,cards=[],selCard=null,endLock=false,duelFoe=null,touchBlock=false,mouseBlock=false,matchT=0;
+const cds={atk:0,dodge:0,covert:0,conv:0,cry:0,shock:0,aegis:0};
 class Unit{
  constructor(p,team,look,o={}){
-  this.p=p;this.team=team;this.look=look;this.culture=o.culture||(p.role==='slave'?(team==='A'?G.country:other(G.country)):p.country);
+  this.p=p;this.team=team;this.look=look;this.culture=o.culture||p.country;
   this.player=!!o.player;this.leader=!!o.leader;this.elite=!!o.elite;this.avenger=!!o.avenger;
-  const lv=p.level||0,sl=p.role==='slave';
-  this.maxHp=o.hp||Math.round((60+lv*8)*(sl?.85:1));this.hp=this.maxHp;
-  this.atk=o.atk||(10+lv*1.5);this.spd=o.spd||R(3.4,4.2);this.range=1.9;this.agi=o.agi??R(.1,.28)+lv*.015;
-  this.pos=new THREE.Vector3();this.vel=new THREE.Vector3();this.face=team==='A'?Math.PI:0;
-  this.st='idle';this.t=0;this.cd=R(.2,1.2);this.stun=0;this.inv=0;this.broken=false;this.bt=0;this.dead=false;this.dt=0;
-  this.tgt=null;this.claim=null;this.claimedBy=null;this.walk=0;this.dodgeV=new THREE.Vector3();this.side=Math.random()<.5?-1:1;this.defT=R(2,4);
-  this.hb=new THREE.Group();
-  const bg=new THREE.Mesh(new THREE.PlaneGeometry(1.3,.16),new THREE.MeshBasicMaterial({color:0x111111,depthTest:false,transparent:true,opacity:.75}));
-  this.fgm=new THREE.MeshBasicMaterial({color:team==='A'?0x5fd35f:0xff4a3e,depthTest:false});
-  this.fg=new THREE.Mesh(new THREE.PlaneGeometry(1.2,.1),this.fgm);this.fg.position.z=.01;this.hb.add(bg,this.fg);this.hb.renderOrder=10;bg.renderOrder=10;this.fg.renderOrder=11;
-  scene.add(this.hb);this.build();
+  const lv=p.level||0;this.maxHp=o.hp||Math.round(60+lv*9);this.hp=this.maxHp;this.atk=o.atk||(9+lv*1.4);this.spd=o.spd||R(3.6,4.3);
+  this.agi=o.agi??R(.12,.25)+lv*.012;this.blk=R(.15,.3);this.pos=new V3();this.vel=new V3();this.dodgeV=new V3();this.face=team==='A'?Math.PI:0;
+  this.st='idle';this.t=0;this.cd=R(.3,1);this.inv=0;this.stun=0;this.opp=null;this.kneel=false;this.fate=null;this.leashTo=null;this.dead=false;this.ph=0;this.side=Math.random()<.5?-1:1;this.home=new V3();this.busy=null;
+  this.hb=new THREE.Group();const bg=new THREE.Mesh(new THREE.PlaneGeometry(1.4,.22),new THREE.MeshBasicMaterial({color:0x2a1608,depthTest:false}));
+  this.fgm=new THREE.MeshBasicMaterial({color:0x8fe05a,depthTest:false});this.fg=new THREE.Mesh(new THREE.PlaneGeometry(1.26,.12),this.fgm);this.fg.position.z=.01;bg.renderOrder=10;this.fg.renderOrder=11;this.hb.add(bg,this.fg);scene.add(this.hb);
+  this.build();
  }
  get slave(){return this.p.role==='slave'}
- build(){const old=this.mesh;this.mesh=makeChar(this.look,{slave:this.slave,leader:this.leader,elite:this.elite,origin:this.p.origin,unique:this.player});
-  if(old){scene.remove(old)}scene.add(this.mesh);this.mesh.position.copy(this.pos)}
- remove(){scene.remove(this.mesh);scene.remove(this.hb)}
- headPos(){return this.pos.clone().setY(this.mesh.scale.y*2.9)}
+ build(){const old=this.mesh;this.mesh=makeChar(this.look,{slave:this.slave,leader:this.leader,elite:this.elite,u:this.player});if(old){this.mesh.position.copy(old.position);this.mesh.rotation.y=old.rotation.y;scene.remove(old)}scene.add(this.mesh)}
+ head(){return this.pos.clone().setY(this.mesh.scale.y*2.95+Math.max(0,this.mesh.position.y))}
+ active(){return!this.dead&&!this.kneel&&!this.leashTo&&!this.fate}
+ remove(){scene.remove(this.mesh);scene.remove(this.hb);if(this.leash)scene.remove(this.leash)}
 }
-
-function spawnAt(u,x,z){u.pos.set(x,0,z);u.mesh.position.copy(u.pos);units.push(u);return u}
-function clearUnits(){for(const u of units)u.remove();units=[];domes.forEach(d=>scene.remove(d.m));domes=[];fxClear()}
+function spawn(u,x,z){u.pos.set(x,0,z);u.home.set(x,0,z);u.mesh.position.copy(u.pos);u.mesh.rotation.y=u.face;units.push(u);return u}
+function clearBattle(){for(const u of units)u.remove();units=[];for(const d of duels)scene.remove(d.m);duels=[];for(const d of domes)scene.remove(d.m);domes=[];for(const r of rings)scene.remove(r.m);rings=[];for(const b of drops)scene.remove(b.m);drops=[];fates=[];
+ while(anchors.length)unanchor(anchors[0]);bubble=null;player=null;playerDome.visible=false}
+const teamCountry=t=>t==='A'?G.country:(battleKind==='duel'?G.country:other(G.country));
 
 function startBattle(kind){
- battleKind=kind;clearUnits();village.visible=false;mode='battle';paused=false;fateLock=false;order='charge';warcry=0;bt=0;
- for(const k in cds)cds[k]=0;
- stats={kills:0,chained:0,freed:0,offered:0,fallen:[],captured:[],newSlaves:[],defected:[],dishonor:0,startRank:rankIdx()};
- const me=G.country,fo=other(me);
- banners[0].material.color.set(C[me].body);banners[1].material.color.set(kind==='duel'?C[me].trim:C[fo].body);
- player=new Unit({id:0,name:G.name,country:me,origin:me,role:'leader',level:0,kills:0,slaves:0},'A',me,{player:true,leader:true,hp:Math.round(200*(has('hide')?1.4:1)),atk:22+powPts()*1.2,spd:6.2});
- spawnAt(player,0,24);
- const fol=G.followers.filter(f=>f.deploy||mandatory(f));
- fol.forEach((f,i)=>spawnAt(new Unit(f,'A',me),(i-(fol.length-1)/2)*2.2,27));
- const sl=G.slaves.filter(s=>s.deploy);
- sl.forEach((s,i)=>spawnAt(new Unit(s,'A',s.origin,{culture:me}),(i-(sl.length-1)/2)*2.2,21));
- if(kind==='duel'){
-  const rp={...person(me,'follower'),level:8};rp.name='Elite '+rp.name;
-  duelFoe=spawnAt(new Unit(rp,'B',me,{elite:true,hp:320,atk:20,spd:4.6,agi:.3,culture:me}),0,-20);
-  for(let i=0;i<4;i++){const gp=person(me,'follower');gp.level=4;spawnAt(new Unit(gp,'B',me,{culture:me}),(i-1.5)*3,-23)}
-  log('An Elite of the Concord blocks your rise. Only one of you leaves this field.');
- }else{
-  duelFoe=null;
-  const n=Math.min(22,7+Math.round(G.season*1.3));
-  for(let i=0;i<n;i++){
-   let p,u;const roll=Math.random();
-   if(roll<.18){p=person(fo,'slave',me);u=new Unit(p,'B',me,{culture:fo})}
-   else{p=person(fo,'follower');p.level=Math.min(8,Math.floor(R(0,G.season*.8)));u=new Unit(p,'B',fo)}
-   spawnAt(u,R(-14,14),R(-26,-18));
-  }
-  const av=G.grudges.splice(0,Math.min(3,G.grudges.length));
-  for(const a of av){const p=person(fo,'follower');usedNames.delete(p.name);p.name=a;p.level=0;spawnAt(new Unit(p,'B',fo,{avenger:true,atk:13}),R(-10,10),-24)}
-  if(av.length)log(`${av.join(', ')} ${av.length>1?'have':'has'} come back from death at level zero. They remember you.`);
-  if(G.season>=4){const ep={...person(fo,'follower'),level:7};spawnAt(new Unit(ep,'B',fo,{elite:true,hp:220,atk:17}),0,-27)}
- }
- $('#title').classList.add('hide');$('#peace').classList.add('hide');$('#hud').classList.remove('hide');
- setOrder('charge');buildAbil();
+ closeBubble();if(vp)scene.remove(vp.m);for(const w of walkers)scene.remove(w.m);walkers.length=0;
+ clearBattle();battleKind=kind;setMode('battle');phase='deploy';bt=0;endLock=false;warcry=0;selCard=null;for(const k in cds)cds[k]=0;
+ scene.background.setHex(0x9fd8ff);scene.fog.color.setHex(0x9fd8ff);sun.intensity=.8;hemi.intensity=.55;sun.position.set(-25,50,25);sun.target.position.set(0,0,0);groundMat.color.setHex(0x6cc43f);
+ stats={kills:0,chains:0,freed:0,fallen:[],captured:[],newP:[],defected:[],ascend:false,knelt:false,rank0:rankPts(),pow0:powPts()};
+ const me=G.country,fo=other(me);flags[0].material.color.setHex(C[me].body);flags[1].material.color.setHex(kind==='duel'?0x6a1b9a:C[fo].body);
+ player=spawn(new Unit({id:0,name:G.name,country:me,origin:me,role:'leader',level:0,kills:0,slaves:0},'A',me,{player:true,leader:true,hp:Math.round(220*(has('hide')?1.4:1)),atk:22+powPts()*1.2,spd:6.4}),0,24);
+ cards=[...G.followers.filter(p=>p.deploy||mandatory(p)).map(p=>({p,look:me})),...G.slaves.filter(s=>s.deploy).map(p=>({p,look:p.origin}))].map(c=>({...c,used:false,mand:c.p.role!=='slave'&&mandatory(c.p)}));
+ if(kind==='duel'){const rp={...person(me,'follower'),level:8};duelFoe=spawn(new Unit(rp,'B',me,{elite:true,hp:300,atk:18}),0,-14);for(let i=0;i<3;i++){const g=person(me,'follower');g.level=4;spawn(new Unit(g,'B',me),(i-1)*4,-19)}
+  anchor(div('ptag L',`${I('crown')}${esc(rp.name)}`),()=>duelFoe.dead?null:duelFoe.head().add(new V3(0,.5,0)))}
+ else{duelFoe=null;const n=Math.min(16,6+Math.floor(G.day/2)+G.wars);
+  for(let i=0;i<n;i++){const row=Math.floor(i/6),col=i%6,x=(col-2.5)*3,z=-14-row*3.2;let u;
+   if(Math.random()<.16){const p=person(fo,'slave',me);p.owner='x';u=new Unit(p,'B',me,{culture:fo})}else{const p=person(fo,'follower');p.level=Math.min(8,Math.floor(R(0,1+G.wars*1.2+G.day*.2)));u=new Unit(p,'B',fo)}
+   spawn(u,x,z)}
+  for(const a of G.grudges.splice(0,3)){const p=person(fo,'follower');p.name=a;const u=spawn(new Unit(p,'B',fo,{avenger:true,atk:12}),R(-6,6),-24);anchor(div('ptag L',`${I('fire')}${esc(a)}`),()=>u.dead?null:u.head().add(new V3(0,.5,0)))}
+  if(G.wars>=2){const ep={...person(fo,'follower'),level:7};spawn(new Unit(ep,'B',fo,{elite:true,hp:200,atk:15}),0,-26)}}
+ renderTray();renderBHud();
+ hint('deploy','Tap a card, then tap the green field');
 }
-const mandatory=f=>f.kills+f.slaves>=3;
+function renderTray(){
+ $('#tray').innerHTML=cards.map((c,i)=>`<button class="card" data-i="${i}" ${c.used?'disabled':''} style="background:${c.p.role==='slave'?'#8f877c':C[c.look].css}" aria-label="Deploy ${esc(c.p.name)}">
+  <span class="lv">${c.p.level}</span>${c.mand?'<span class="mand">!</span>':''}<span class="hd" style="background:${C[c.p.origin].css}">${I(c.p.role==='slave'?'chain':'sword')}</span>${esc(c.p.name.split(' ')[0].slice(0,7))}</button>`).join('')+
+  (phase==='deploy'?`<button class="b r" id="fight">${I('swords')}FIGHT</button>`:'');
+ $('#tray').querySelectorAll('.card').forEach(b=>b.onclick=()=>{const c=cards[+b.dataset.i];if(c.used)return;selCard=selCard===c?null:c;$('#tray').querySelectorAll('.card').forEach(x=>x.classList.toggle('sel',cards[+x.dataset.i]===selCard))});
+ on('fight',startFight);
+}
+function deploy(c,x,z){if(c.used)return;c.used=true;const u=new Unit(c.p,'A',c.look,{culture:G.country});u.face=Math.PI;spawn(u,clamp(x,-19,19),clamp(z,12.5,25.5));ring(u.pos,1.5,0xffffff);
+ if(selCard===c)selCard=null;renderTray();doneHint('deploy');if(phase==='deploy')hint('fight','Tap FIGHT when ready')}
+function startFight(){if(phase!=='deploy')return;phase='fight';doneHint('deploy');doneHint('fight');
+ cards.filter(c=>c.mand&&!c.used).forEach(c=>deploy(c,R(-10,10),R(14,20)));
+ renderTray();banner(I('swords','style="width:70px;height:70px"')+'<br>FIGHT!',1100);
+ if(creed()==='war')setTimeout(()=>{if(mode==='battle')hint('war1','In Drakmor, the beaten choose their own fate',4500)},2500)}
 
-/* ---------- combat ---------- */
-const enemiesOf=u=>units.filter(v=>!v.dead&&v.team!==u.team);
-const alliesOf=u=>units.filter(v=>!v.dead&&v.team===u.team);
-function nearest(u,list,maxD=1e9,f=()=>true){let b=null,bd=maxD;for(const v of list){if(!f(v))continue;const d=v.pos.distanceTo(u.pos);if(d<bd){bd=d;b=v}}return b}
-function inDome(u){if(u.team!=='A')return false;if(player&&!player.dead&&blocking()&&u!==player&&u.pos.distanceTo(player.pos)<domeR())return true;return domes.some(d=>d.p.distanceTo(u.pos)<d.r)}
+function matchmake(){
+ const A=units.filter(u=>u.team==='A'&&!u.player&&u.active()&&!u.opp),B=units.filter(u=>u.team==='B'&&u.active()&&!u.opp);
+ A.sort((a,b)=>a.pos.z-b.pos.z);
+ const pFree=player&&player.active()&&!player.opp;
+ for(const a of A){let best=null,bd=1e9;for(const b of B){if(b.opp||(b.avenger&&pFree))continue;const d=a.pos.distanceTo(b.pos);if(d<bd){bd=d;best=b}}if(best)pair(a,best)}
+ if(player&&player.active()&&!player.opp){let best=null,bd=1e9;for(const b of B){if(b.opp)continue;const d=b.pos.distanceTo(player.pos)-(b.avenger?100:0);if(d<bd){bd=d;best=b}}if(best)pair(player,best)}
+}
+function pair(a,b){a.opp=b;b.opp=a;const m=new THREE.Mesh(new THREE.RingGeometry(1.9,2.15,40),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.55,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=.06;scene.add(m);duels.push({a,b,m});
+ for(const u of[a,b])if(u.team==='A'&&u.slave&&u.p.origin===other(G.country)&&u.p.loyalty<35&&!u.defChk){u.defChk=1;if(Math.random()<.4)setTimeout(()=>defect(u),400)}}
+function unpair(u){if(!u)return;const o=u.opp;u.opp=null;if(o&&o.opp===u)o.opp=null}
+function defect(u){if(mode!=='battle'||!u.active())return;unpair(u);u.team='B';u.p.role='follower';u.p.country=u.p.origin;u.culture=u.p.origin;u.build();popAt(u.head(),I('free')+'!','pop L',1.6);stats.defected.push(u.p);toast('free',`${u.p.name} turned against you!`)}
+
 const domeR=()=>5+(rankIdx()>=2?1.5:0);
-const blocking=()=>!player.broken&&(keys.has('k')||keys.has('shift')||mouseBlock||touchBlock);
-let touchBlock=false;
-
-function hurt(src,t,amt,kb=1.2){
- if(t.dead||mode!=='battle')return;
- if(t.broken){execute(src,t);return}
- if(t.inv>0){floatTxt(t,'dodged','#9be7ff');return}
- if(t.player&&blocking()){const f=new THREE.Vector3(Math.sin(t.face),0,Math.cos(t.face));const d=src.pos.clone().sub(t.pos).normalize();if(f.dot(d)>-.2){amt*=.2;floatTxt(t,'blocked','#fff')}}
+const blocking=()=>!!player&&player.active()&&(keys.has('k')||keys.has('shift')||mouseBlock||touchBlock);
+function inDome(u){if(u.team!=='A')return false;if(blocking()&&u!==player&&u.pos.distanceTo(player.pos)<domeR())return true;return domes.some(d=>d.p.distanceTo(u.pos)<d.r)}
+function hurt(src,t,amt,kb=1){
+ if(!t.active())return;
+ if(t.inv>0||t.st==='roll'){popAt(t.head(),'<span style="color:#9be7ff">dodge</span>','num L',.8);return}
+ if(t.st==='block'){amt*=.3;popAt(t.head(),I('shield'),'pop L',.6)}
+ if(t.player&&blocking())amt*=.3;
  if(inDome(t))amt*=.4;
- if(src.team==='A'&&warcry>0&&!src.player)amt*=1.5;
+ if(src.team==='A'&&!src.player&&warcry>0)amt*=1.5;
  if(src.avenger&&t.player)amt*=1.5;
- amt=Math.round(amt*R(.85,1.15));
- t.hp-=amt;floatTxt(t,amt,t.team==='A'?'#ff8a7a':'#fff3a0');
- const d=t.pos.clone().sub(src.pos).setY(0).normalize().multiplyScalar(kb*3);t.vel.add(d);
- t.mesh.userData.body.scale.set(1.15,.85,1.15);
- if(t.hp<=t.maxHp*.2){t.hp=Math.max(1,Math.round(t.maxHp*.2*(t.hp>0?1:.5)));breakUnit(t,src)}
+ amt=Math.max(1,Math.round(amt*R(.85,1.15)));t.hp-=amt;
+ popAt(t.head(),`<span style="color:${t.team==='A'?'#ff8a7a':'#fff3a0'}">${amt}</span>`,'num L',.8);
+ t.vel.add(t.pos.clone().sub(src.pos).setY(0).normalize().multiplyScalar(kb*3));t.mesh.userData.body.scale.set(1.15,.85,1.15);
+ if(t.hp<=t.maxHp*.2){t.hp=Math.max(1,Math.round(t.maxHp*.2));kneelDown(t,src)}
 }
-function breakUnit(t,src){
- t.broken=true;t.bt=0;t.st='idle';t.claimedBy=null;
- for(const u of units)if(u.tgt===t)u.tgt=null;
- if(t.player){say(t,'I’m down!');t.bt=0;return}
- say(t,pick(t.team==='A'?['Help me!','I can’t stand…','Captain!']:['Mercy…','Wait…','No more…']));
-}
-function execute(src,t){
- if(t.player){playerFate(src);return}
- if(src.player&&creed()==='war'&&!t.offered){G.belief-=6;G.standing-=4;stats.dishonor++;log('You killed one who was never offered the choice. The Council will hear of it.','bad')}
- kill(src,t);
-}
-function kill(src,t){
- t.dead=true;t.dt=0;t.broken=false;say(t,pick(['…','Ugh!','Remember me…']));
- for(const u of units){if(u.tgt===t)u.tgt=null;if(u.claim===t)u.claim=null}
- if(src.player){G.kills++;stats.kills++;G.belief-=3;if(t.team==='B'&&!t.slave&&battleKind==='war'){G.grudges.push(t.p.name);if(G.grudges.length>12)G.grudges.shift()}floatTxt(t,'KILL','#ff5a4e')}
- else if(src.p){src.p.kills++;}
- if(t.team==='A'&&!t.player){
-  if(G.followers.includes(t.p))stats.fallen.push(t.p);
-  else if(G.slaves.includes(t.p))stats.fallen.push(t.p);
- }
-}
-function enslave(src,t){
- t.broken=false;t.claimedBy=null;t.offered=false;
- for(const u of units){if(u.tgt===t)u.tgt=null;if(u.claim===t)u.claim=null}
- const wasA=t.team==='A';
- t.team=src.team;t.fgm.color.set(t.team==='A'?0x5fd35f:0xff4a3e);
- t.p.role='slave';t.p.loyalty=src.player?35+Math.max(0,G.belief/4):35;t.p.owner=src.player?'you':src.p.name;t.culture=src.team==='A'?G.country:other(G.country);
- t.p.deploy=true;t.look=t.p.origin;t.hp=Math.round(t.maxHp*.5);t.build();t.mesh.position.copy(t.pos);
- if(src.player){G.enslaved++;stats.chained++;floatTxt(t,'CHAINED','#ffd24a')}else if(src.p)src.p.slaves++;
- if(wasA){stats.captured.push(t.p);say(t,'They’ve taken me!')}
- else if(t.team==='A')stats.newSlaves.push(t.p);
-}
-function liberate(src,t){
- t.broken=false;t.claimedBy=null;for(const u of units){if(u.tgt===t)u.tgt=null;if(u.claim===t)u.claim=null}
- const toA=src.team==='A';t.team=src.team;t.fgm.color.set(toA?0x5fd35f:0xff4a3e);
- t.p.role='follower';t.p.country=t.p.origin;t.p.owner='';t.p.loyalty=100;t.culture=t.p.origin;t.look=t.p.origin;t.hp=Math.round(t.maxHp*.6);t.build();t.mesh.position.copy(t.pos);
- say(t,'Free! I fight with you!');
- if(src.player){G.belief+=5;stats.freed++;floatTxt(t,'FREED','#9be7ff')}
- if(toA)stats.newSlaves.push(t.p);else{const i=stats.newSlaves.indexOf(t.p);if(i>=0)stats.newSlaves.splice(i,1);stats.defected.push(t.p)}
-}
-function offerChoice(src,t){
- t.claimedBy=src;t.offered=true;say(src,'Death, or chains? Choose.');
- const fear=src.player?powPts()*.02+(src.elite?.1:0):0;
- let p=.45+fear+(src.player?G.belief/300:0)-(t.avenger?.35:0)-(t.elite?.15:0);
- p=clamp(p,.08,.9);
- setTimeout(()=>{if(t.dead||!t.broken||mode!=='battle')return;
-  if(Math.random()<p){say(t,'I choose chains.');enslave(src,t)}else{say(t,'Death before chains!');kill(src,t)}
-  if(src.player){G.belief+=3;stats.offered++}},1100);
-}
-// AI decides fate for a broken enemy
-function decideFate(a,t){
- if(t.player){playerFate(a);return}
- a.team_country=a.team==='A'?G.country:(battleKind==='duel'?G.country:other(G.country));
- if(t.slave&&t.p.origin===a.team_country&&battleKind!=='duel'){liberate(a,t);return}
- if(a.slave){kill(a,t);return}
- if(C[a.culture].creed==='war')offerChoice(a,t);
- else{const pk=.5+(a.p.level||0)*.05;if(Math.random()<pk)kill(a,t);else enslave(a,t)}
+function kneelDown(t,victor){
+ t.kneel=true;t.st='kneel';t.t=0;t.stun=0;
+ if(t.opp&&t.opp!==victor){const o=t.opp;if(o.opp===t)o.opp=null;t.opp=null}
+ startFate(t,victor);
 }
 
-/* ---------- player actions ---------- */
+/* ---- fate: kill, enslave, seppuku, leash ---- */
+function startFate(v,w){
+ const f={v,w,t:0,stage:'decide',choice:null,chooser:'',ui:null};v.fate=f;w.busy=f;fates.push(f);if(v.player)stats.knelt=true;
+ const wc=C[w.culture].creed;
+ if(!v.player&&v.slave&&v.p.origin===teamCountry(w.team)&&battleKind!=='duel'){f.choice='free';showChoice(f,'');return}
+ if(v.player){if(wc==='war'){f.chooser='me';fateButtons(f,[['skull','','r'],['chain','','g']],['sepp','chain'])}else f.chooser='ai';return}
+ if(wc==='peace'){if(w.team==='A'){f.chooser='me';f.timeout=w.player?1e9:7;
+   const rk=creed()==='peace';fateButtons(f,[['skull',`+${I(rk?'star':'bolt')}`,'r'],['chain',`+${I(rk?'bolt':'star')}`,'g']],['kill','chain']);hint('fate','Kill or enslave? Tap above their head')}
+  else f.chooser='ai';return}
+ f.chooser='loser';f.ui=anchor(div('think','…'),()=>v.head().add(new V3(0,.3,0)));
+}
+function fateButtons(f,defs,choices){
+ const el=div('fate',defs.map(([ic,lab,c],i)=>`<button class="b ${c}" data-c="${choices[i]}" aria-label="${choices[i]}">${I(ic)}<span>${lab}</span><kbd>${i+1}</kbd></button>`).join(''));
+ el.querySelectorAll('button').forEach(b=>{b.onpointerdown=e=>{e.stopPropagation();e.preventDefault();choose(f,b.dataset.c)}});
+ f.ui=anchor(el,()=>f.v.head().add(new V3(0,.4,0)));
+}
+function choose(f,c){if(f.stage!=='decide')return;f.choice=c;doneHint('fate');showChoice(f,'')}
+function showChoice(f,label){f.stage='show';f.t=0;unanchor(f.ui);
+ const ic=f.choice==='chain'?'chain':f.choice==='free'?'free':'skull';
+ f.ui=anchor(div('chose L',I(ic)+(label?`<span>${label}</span>`:'')),()=>f.v.head().add(new V3(0,.4,0)),2.4)}
+function updFates(dt){
+ for(let i=fates.length-1;i>=0;i--){const f=fates[i],v=f.v;let w=f.w;f.t+=dt;
+  if(v.dead&&f.stage!=='act'){unanchor(f.ui);fates.splice(i,1);continue}
+  if(f.stage!=='act'&&(w.dead||w.kneel||w.leashTo)){const n=nearestActive(v,x=>x.team!==v.team);if(n){f.w=w=n;n.busy=f}else continue}
+  if(f.stage==='decide'){
+   if(f.chooser==='ai'&&f.t>1.1){f.choice=Math.random()<.55+(w.p.level||0)*.04?'kill':'chain';showChoice(f,'')}
+   else if(f.chooser==='me'&&f.t>f.timeout){f.choice=Math.random()<.5+(w.p.level||0)*.04?'kill':'chain';showChoice(f,'')}
+   else if(f.chooser==='loser'&&f.t>1.3){const p=.5+(w.player?G.belief/300+powPts()*.015:0)-(v.avenger?.35:0)-(v.elite?.15:0);f.choice=Math.random()<clamp(p,.1,.9)?'chain':'sepp';showChoice(f,'chose')}}
+  else if(f.stage==='show'&&f.t>.9){f.stage='act';f.t=0;perform(f)}
+  else if(f.stage==='act'&&f.done&&f.t>.2){fates.splice(i,1);if(w.busy===f)w.busy=null;unpair(v)}
+ }
+}
+function nearestActive(u,fn){let b=null,bd=1e9;for(const x of units){if(!x.active()||!fn(x))continue;const d=x.pos.distanceTo(u.pos);if(d<bd){bd=d;b=x}}return b}
+function perform(f){const v=f.v,w=f.w;
+ if(f.choice==='kill'){w.st='exec';w.t=0;w.execT=v;w.face=Math.atan2(v.pos.x-w.pos.x,v.pos.z-w.pos.z)}
+ else if(f.choice==='sepp'){v.st='sepp';v.t=0;credit(w,v,'kill')}
+ else if(f.choice==='chain'){leash(v,w);credit(w,v,'chain');f.done=true}
+ else{free(v,w);f.done=true}
+}
+function credit(w,v,kind){
+ if(v.player)return;
+ if(v.team==='A'&&kind==='kill')stats.fallen.push(v.p);
+ if(duelFoe&&v===duelFoe&&kind==='kill')stats.ascend=true;
+ if(w.player){const toRank=(kind==='kill')===(creed()==='peace');
+  if(kind==='kill'){G.kills++;stats.kills++;G.belief-=3;if(battleKind==='war'&&!v.slave){G.grudges.push(v.p.name);if(G.grudges.length>12)G.grudges.shift()}}
+  else{G.enslaved++;stats.chains++;G.belief+=creed()==='war'?3:-1}
+  G.belief=clamp(G.belief,-100,100);
+  popAt(w.head().add(new V3(0,.6,0)),`+1${I(toRank?'star':'bolt')}`,'pop L',1.6);progress()}
+ else if(w.p){if(kind==='kill')w.p.kills++;else w.p.slaves++;if(w.team==='A')popAt(w.head(),`+${I(kind==='kill'?'skull':'chain')}`,'pop L',1.1)}
+}
+function progress(){const r=rankIdx();if(r>G.lastRank&&!G.elite){G.belief=clamp(G.belief+(creed()==='peace'?-10:10),-100,100);G.lastRank=r;banner(`${I('star','style="width:60px;height:60px"')}<br>RANK UP!<br><span style="font-size:.55em">${C[G.country].ranks[r]}</span>`,2000)}
+ const np=POW.filter(p=>powPts()>=p.need).length;if(np>G.lastPow){G.lastPow=np;const p=POW[np-1];setTimeout(()=>banner(`${I(p.ic,'style="width:60px;height:60px"')}<br>NEW POWER<br><span style="font-size:.55em">${p.name}</span>`,2000),1000)}
+ renderBHud()}
+function leash(v,w){
+ v.kneel=false;v.leashTo=w;v.st='leashed';const wasA=v.team==='A';v.team=w.team;v.p.role='slave';v.p.owner=w.player?'you':w.p.name;v.p.loyalty=w.player?40+Math.max(0,G.belief/4):40;v.p.job='farm';v.p.deploy=true;
+ v.look=v.p.origin;v.build();
+ v.leash=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,1,6),mat(0x4a4a4a));v.leash.castShadow=true;scene.add(v.leash);
+ if(wasA&&w.team==='B')stats.captured.push(v.p);else if(w.team==='A')stats.newP.push(v.p);
+ if(v.player)setTimeout(playerChained,1800);
+}
+function free(v,w){v.kneel=false;v.fate=null;v.team=w.team;v.p.role='follower';v.p.country=v.p.origin;v.p.owner='';v.culture=v.p.origin;v.look=v.p.origin;v.hp=Math.round(v.maxHp*.6);v.st='idle';v.build();
+ popAt(v.head(),I('free'),'pop L',1.4);if(w.team==='A'){stats.newP.push(v.p);if(w.player){stats.freed++;G.belief=clamp(G.belief+5,-100,100)}}else stats.defected.push(v.p)}
+
+/* ---- player ---- */
 function act(k){
- if(mode!=='battle'||paused||!player||player.dead||player.broken)return;
- if(k==='atk'&&cds.atk<=0&&player.st!=='atk'){
-  const t=nearest(player,enemiesOf(player),4.2);player.exec=t&&t.broken&&t.pos.distanceTo(player.pos)<3?t:null;if(t)player.face=Math.atan2(t.pos.x-player.pos.x,t.pos.z-player.pos.z);
-  player.st='atk';player.t=0;cds.atk=.45;
- }
+ if(mode!=='battle'||!player)return;
+ if(k==='1'||k==='2'){const f=fates.find(f=>f.chooser==='me'&&f.stage==='decide'&&(f.v.player||f.w.player||f.v.pos.distanceTo(player.pos)<14));if(f)choose(f,k==='1'?(f.v.player?'sepp':'kill'):'chain');return}
+ if(phase!=='fight'||!player.active())return;
+ if(k==='atk'&&cds.atk<=0&&player.st!=='atk'){const t=nearestActive(player,x=>x.team==='B'&&x.pos.distanceTo(player.pos)<4.5);if(t)player.face=Math.atan2(t.pos.x-player.pos.x,t.pos.z-player.pos.z);player.st='atk';player.t=0;player.hit=false;cds.atk=.42}
  if(k==='dodge'&&cds.dodge<=0){const v=moveVec();if(v.lengthSq()<.01)v.set(-Math.sin(player.face),0,-Math.cos(player.face));player.dodgeV.copy(v.normalize().multiplyScalar(16));player.inv=.38;player.st='roll';player.t=0;cds.dodge=.9}
- if(k==='conv'){const t=nearest(player,units,3.8,v=>v.broken&&!v.dead&&v.team==='B'&&!v.offered);if(!t){log('No enemy kneeling within reach.');return}
-  if(t.claimedBy&&t.claimedBy.claim===t)t.claimedBy.claim=null;t.claimedBy=null;
-  player.team_country=G.country;
-  if(t.team==='A'){log('That is one of yours. Protect them until they rise.');return}
-  if(t.slave&&t.p.origin===G.country){liberate(player,t);return}
-  if(creed()==='war'){if(t.offered)return;offerChoice(player,t)}else{G.belief-=1;enslave(player,t)}
- }
- if(k==='covert'&&cds.covert<=0){const t=nearest(player,enemiesOf(player),14,v=>!v.broken);if(!t){log('No target for a covert strike.');return}
-  const f=new THREE.Vector3(Math.sin(t.face),0,Math.cos(t.face));player.pos.copy(t.pos).addScaledVector(f,-1.5);player.face=t.face;
-  player.covert=1.4;player.strike=true;cds.covert=9;G.belief-=2;setOpacity(player,.25);
-  for(const u of units)if(u.tgt===player&&!u.avenger)u.tgt=null;floatTxt(player,'vanish','#cfc4ff');
- }
- if(k==='cry'&&has('cry')&&cds.cry<=0){warcry=6;cds.cry=14;for(const a of alliesOf(player).filter(a=>!a.player).slice(0,3))say(a,pick(['For '+C[G.country].name+'!','Hrah!','With you!']));}
- if(k==='shock'&&has('shock')&&cds.shock<=0){cds.shock=11;ring(player.pos,6,0xffe066);
-  for(const e of enemiesOf(player)){const d=e.pos.distanceTo(player.pos);if(d<6&&!e.broken){e.stun=1.6;e.vel.add(e.pos.clone().sub(player.pos).setY(0).normalize().multiplyScalar(14));hurt(player,e,10,0)}}}
- if(k==='leap'&&has('leap')&&cds.leap<=0){let w=null,wr=2;for(const a of alliesOf(player))if(!a.player&&!a.broken){const r=a.hp/a.maxHp;if(r<wr){wr=r;w=a}}
-  if(!w){log('No follower to shield.');return}cds.leap=15;player.leap={from:player.pos.clone(),to:w.pos.clone(),t:0};player.inv=.5}
+ if(k==='conv'&&cds.conv<=0){const t=nearestActive(player,x=>x.team==='B'&&x.hp<=x.maxHp*.5&&x.pos.distanceTo(player.pos)<7);if(!t){popAt(player.head(),I('swirl')+'<span style="font-size:15px">?</span>','pop L',1);return}
+  cds.conv=8;ring(t.pos,2,0xffd24a);popAt(t.head(),I('swirl'),'pop L',1);t.hp=Math.round(t.maxHp*.2);kneelDown(t,player)}
+ if(k==='covert'&&cds.covert<=0){const t=nearestActive(player,x=>x.team==='B'&&x.pos.distanceTo(player.pos)<15);if(!t)return;
+  const fw=new V3(Math.sin(t.face),0,Math.cos(t.face));player.pos.copy(t.pos).addScaledVector(fw,-1.5);player.face=t.face;player.covert=1.5;player.strike=true;cds.covert=9;G.belief=clamp(G.belief-2,-100,100);setOpacity(player,.25)}
+ if(k==='cry'&&has('cry')&&cds.cry<=0){warcry=6;cds.cry=14;ring(player.pos,8,0xffb347);units.filter(u=>u.team==='A'&&!u.player&&u.active()).slice(0,4).forEach(u=>popAt(u.head(),I('horn'),'pop L',1))}
+ if(k==='shock'&&has('shock')&&cds.shock<=0){cds.shock=11;ring(player.pos,6,0xffe066);for(const e of units)if(e.team==='B'&&e.active()&&e.pos.distanceTo(player.pos)<6){e.stun=1.6;e.vel.add(e.pos.clone().sub(player.pos).setY(0).normalize().multiplyScalar(14));hurt(player,e,10,0)}}
+ if(k==='aegis'&&has('aegis')&&cds.aegis<=0){let w=null,wr=2;for(const a of units)if(a.team==='A'&&!a.player&&a.active()){const r=a.hp/a.maxHp;if(r<wr){wr=r;w=a}}if(!w)return;cds.aegis=15;player.leap={from:player.pos.clone(),to:w.pos.clone(),t:0};player.inv=.5}
 }
 function setOpacity(u,o){u.mesh.traverse(m=>{if(m.isMesh){m.material.transparent=o<1;m.material.opacity=o}})}
-function moveVec(){const v=new THREE.Vector3((keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0),0,(keys.has('s')||keys.has('arrowdown')?1:0)-(keys.has('w')||keys.has('arrowup')?1:0));v.x+=joy.x;v.z+=joy.y;if(v.lengthSq()>1)v.normalize();return v}
+function moveVec(){const v=new V3((keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0),0,(keys.has('s')||keys.has('arrowdown')?1:0)-(keys.has('w')||keys.has('arrowup')?1:0));v.x+=joy.x;v.z+=joy.y;if(v.lengthSq()>1)v.normalize();return v}
 
-function playerFate(by){
- if(fateLock)return;fateLock=true;paused=true;
- const theirs=C[by.culture].creed;const nm=C[by.culture].name;
- if(theirs==='war'){
-  dialog(`<h2 style="font-size:32px">You kneel before ${esc(by.p.name)}</h2><p>The warriors of ${nm} give even their enemies a choice.</p>
-  <p class="sub"><b>Death:</b> you start over at zero (rank, kills, chains and powers gone). Your household waits for you.<br><b>Chains:</b> you live, as a slave of ${nm}. Your story as a captain ends.</p>
-  <div class="row"><button class="btn red" id="fD">Choose death</button><button class="btn grey" id="fC">Choose chains</button></div>`);
-  $('#fD').onclick=()=>{closeDlg();playerDies()};$('#fC').onclick=()=>{closeDlg();playerChained(nm)};
- }else{
-  const k=Math.random()<.6;
-  dialog(`<h2 style="font-size:32px">${esc(by.p.name)} stands over you</h2><p>The Concord does not ask. ${k?'The blade falls.':'Iron closes around your neck.'}</p><div class="row"><button class="btn" id="fOk">Continue</button></div>`);
-  $('#fOk').onclick=()=>{closeDlg();k?playerDies():playerChained(nm)};
- }
-}
-function playerDies(){
- const lost=`${G.kills} kills and ${G.enslaved} chains`;
- G.kills=0;G.enslaved=0;G.elite=false;G.belief=Math.round(G.belief/2);G.standing=Math.max(20,G.standing-20);G.lastRank=0;
- ev(`You were killed in battle and returned at zero. Gone: ${lost}.`);
- endBattle(false,'You were killed. You return as a nameless commoner, starting over at zero.');
-}
-function playerChained(nm){
- mode='over';clearUnits();$('#hud').classList.add('hide');
- dialog(`<h2 style="font-size:34px">You are a slave of ${nm}</h2><p>You chose to live. Your followers scatter, your slaves are taken by others, and someone else's household now owns your labour.</p><p class="sub">In the multiplayer version you would keep playing as this slave, working fields for a master and waiting for a chance to be freed or to rise.</p><div class="row"><button class="btn gold" id="again">Begin a new life</button></div>`);
- $('#again').onclick=()=>{closeDlg();showTitle()};
-}
-
-/* ---------- AI & update ---------- */
-const tmp=new THREE.Vector3();
+/* ---- unit update ---- */
+const tmp=new V3(),ONE=new V3(1,1,1);
 function updUnit(u,dt){
- const ud=u.mesh.userData;
- ud.body.scale.lerp(new THREE.Vector3(1,1,1),.2);
- if(u.dead){u.dt+=dt;u.mesh.rotation.x=Math.max(-Math.PI/2,u.mesh.rotation.x-dt*5);if(u.dt>1.6)u.mesh.position.y-=dt*.8;u.hb.visible=false;if(u.dt>3)u.mesh.visible=false;return}
+ const ud=u.mesh.userData;ud.body.scale.lerp(ONE,.2);
+ if(u.dead){u.t+=dt;if(u.t>2.5)u.mesh.position.y-=dt*.6;u.hb.visible=false;if(u.t>5)u.mesh.visible=false;return}
  u.inv=Math.max(0,u.inv-dt);u.stun=Math.max(0,u.stun-dt);u.cd-=dt;
- // physics
  u.pos.addScaledVector(u.vel,dt);u.vel.multiplyScalar(Math.pow(.004,dt));
- if(u.broken){
-  u.bt+=dt;ud.body.position.y=-.45;ud.body.rotation.x=.35;ud.legL.rotation.x=-1.3;ud.legR.rotation.x=-1.3;ud.armR.rotation.x=.2;
-  if(u.player){if(u.bt>2.2&&!fateLock){const e=nearest(u,enemiesOf(u),5,v=>!v.broken);if(e)playerFate(e);else{u.broken=false;u.hp=Math.round(u.maxHp*.35);say(u,'Not yet!')}}}
-  else{if(u.claimedBy&&!u.offered&&(u.claimedBy.dead||u.claimedBy.claim!==u))u.claimedBy=null;}
-  if(!u.player&&u.bt>14&&!u.claimedBy){u.broken=false;u.hp=Math.round(u.maxHp*.35);say(u,'I rise again!')}
-  finish(u);return}
- ud.body.position.y=0;ud.body.rotation.x=0;
- if(u.player)ctrlPlayer(u,dt);else if(u.stun<=0)ai(u,dt);
+ if(u.st==='sepp')seppuku(u,dt);
+ else if(u.st==='dying'){u.t+=dt;const p=Math.min(1,u.t/.6);u.mesh.rotation.x=-p*Math.PI/2;if(p>=1){popAt(u.head(),I('skull'),'pop L',1);die(u)}}
+ else if(u.kneel){resetPose(ud);ud.body.position.y=-.45;ud.legL.rotation.x=ud.legR.rotation.x=-1.4;ud.armR.rotation.x=ud.armL.rotation.x=.3;ud.body.rotation.x=.25}
+ else if(u.leashTo)leashed(u,dt);
+ else if(u.st==='exec')execAnim(u,dt);
+ else if(u.player)ctrlPlayer(u,dt);
+ else if(u.stun<=0)ai(u,dt);
  finish(u);
 }
+function die(u){u.dead=true;u.t=0;u.kneel=false;if(u.fate){u.fate.done=true;u.fate.t=0}unpair(u);if(u.player)setTimeout(playerDies,900)}
+function execAnim(u,dt){const ud=u.mesh.userData;u.t+=dt;resetPose(ud);const p=u.t/.7;ud.armR.rotation.x=p<.6?-2.8*p/.6:-2.8+4*(p-.6)/.4;
+ if(p>=.75&&u.execT){const v=u.execT;u.execT=null;v.st='dying';v.t=0;credit(u,v,'kill')}
+ if(p>=1){u.st='idle';ud.armR.rotation.x=0}}
+function seppuku(u,dt){const ud=u.mesh.userData;u.t+=dt;const t=u.t;resetPose(ud);ud.legL.rotation.x=ud.legR.rotation.x=-1.4;ud.body.position.y=-.45;
+ if(t<.8){const p=t/.8;ud.armR.rotation.x=ud.armL.rotation.x=-2.9*p}
+ else if(t<1.05){const p=(t-.8)/.25;ud.armR.rotation.x=ud.armL.rotation.x=-2.9+2.1*p;ud.body.rotation.x=.5*p;if(!u.bled){u.bled=1;for(let i=0;i<7;i++)blood(u.pos)}}
+ else if(t<1.7){ud.armR.rotation.x=ud.armL.rotation.x=-.8;ud.body.rotation.x=.5+Math.sin(t*30)*.02}
+ else{const p=Math.min(1,(t-1.7)/.6);ud.armR.rotation.x=ud.armL.rotation.x=-.8;ud.body.rotation.x=.5;u.mesh.rotation.x=p*1.35;if(p>=1){popAt(u.head(),I('skull'),'pop L',1);die(u)}}}
+function blood(p){const m=sph(.1,0xb01818);m.position.copy(p).add(new V3(0,1,0));scene.add(m);drops.push({m,v:new V3(R(-1.5,1.5),R(1,3),R(-1.5,1.5)),t:0})}
+function leashed(u,dt){const ud=u.mesh.userData,m=u.leashTo;resetPose(ud);ud.body.rotation.x=.25;
+ if(!m.dead){const back=new V3(-Math.sin(m.face),0,-Math.cos(m.face));const goal=m.pos.clone().addScaledVector(back,2.4).add(new V3(u.side*.8,0,0));const d=goal.sub(u.pos).setY(0);
+  if(d.length()>.4){const sp=Math.min(5,d.length()*3);u.pos.addScaledVector(d.normalize(),sp*dt);u.face=Math.atan2(d.x,d.z);u.ph+=dt*sp*2.5;walkAnim(ud,u.ph,1);ud.body.rotation.x=.25}
+  m.mesh.userData.armL.rotation.x=-.9}
+ const a=new V3();m.mesh.userData.handL.getWorldPosition(a);const b=u.pos.clone().setY(1.45*u.mesh.scale.y);const len=Math.max(.01,a.distanceTo(b));
+ u.leash.position.copy(a).add(b).multiplyScalar(.5);u.leash.scale.set(1,len,1);u.leash.quaternion.setFromUnitVectors(new V3(0,1,0),b.clone().sub(a).normalize());
+}
 function finish(u){
- // separation
- for(const v of units){if(v===u||v.dead)continue;tmp.subVectors(u.pos,v.pos).setY(0);const d=tmp.length();if(d<1.05&&d>1e-4)u.pos.addScaledVector(tmp,(1.05-d)/d*.5)}
- u.pos.x=clamp(u.pos.x,-36,36);u.pos.z=clamp(u.pos.z,-36,36);
- u.mesh.position.set(u.pos.x,u.mesh.position.y>0?u.mesh.position.y:0,u.pos.z);
- let df=u.face-u.mesh.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));u.mesh.rotation.y+=df*.25;
- u.hb.position.copy(u.pos).setY(u.mesh.scale.y*3);u.hb.quaternion.copy(camera.quaternion);
- const r=clamp(u.hp/u.maxHp,0,1);u.fg.scale.x=Math.max(.001,r);u.fg.position.x=-(1-r)*.6;
- u.fgm.color.set(u.broken?0xffd24a:u.team==='A'?(u.slave?0xb9b0a3:0x5fd35f):0xff4a3e);
- u.hb.visible=!u.dead;
+ if(!u.leashTo)for(const v of units){if(v===u||v.dead||v.leashTo)continue;tmp.subVectors(u.pos,v.pos).setY(0);const d=tmp.length();if(d<1.1&&d>1e-4)u.pos.addScaledVector(tmp,(1.1-d)/d*.5)}
+ u.pos.x=clamp(u.pos.x,-30,30);u.pos.z=clamp(u.pos.z,-30,30);
+ u.mesh.position.x=u.pos.x;u.mesh.position.z=u.pos.z;if(!u.leap)u.mesh.position.y=0;
+ turn(u.mesh,u.face);
+ u.hb.position.copy(u.pos).setY(u.mesh.scale.y*3.05);u.hb.quaternion.copy(camera.quaternion);
+ const r=clamp(u.hp/u.maxHp,0,1);u.fg.scale.x=Math.max(.001,r);u.fg.position.x=-(1-r)*.63;
+ u.fgm.color.setHex(u.kneel?0xffd24a:u.team==='A'?(u.slave?0xc9c2b6:0x8fe05a):0xff4a3e);u.hb.visible=!u.dead&&!u.leashTo&&u.st!=='sepp'&&u.st!=='dying';
 }
-function walkAnim(u,sp,dt){const ud=u.mesh.userData;u.walk+=dt*sp*2.6;const s=Math.sin(u.walk)*Math.min(1,sp/3);
- ud.legL.rotation.x=s*.7;ud.legR.rotation.x=-s*.7;if(u.st!=='atk')ud.armR.rotation.x=-s*.5;ud.armL.rotation.x=s*.5;ud.body.position.y=Math.abs(s)*.08;if(ud.cape)ud.cape.rotation.x=.15+sp*.05}
-function swingAnim(u,p){const a=u.mesh.userData.armR;a.rotation.x=p<.5?-2.6*p*2:-2.6+3.6*(p-.5)*2}
 function ai(u,dt){
- const ud=u.mesh.userData,foes=enemiesOf(u);let goal=null,sp=0;
- if(u.claim&&(u.claim.dead||!u.claim.broken))u.claim=null;
- // fate duty (not slaves deciding in battle unless last resort)
- if(!u.claim&&!u.slave){const b=nearest(u,foes,7,v=>v.broken&&!v.claimedBy);if(b){u.claim=b;b.claimedBy=u}}
- if(u.claim){const d=u.pos.distanceTo(u.claim.pos);if(d<1.9){if(u.st!=='decide'){u.st='decide';u.t=0}u.t+=dt;if(u.t>.7){const c=u.claim;u.claim=null;u.t=0;u.st='idle';decideFate(u,c)}walkAnim(u,0,dt);return}else{goal=u.claim.pos;if(u.st==='decide')u.st='idle'}}
- if(u.st==='atk'){u.t+=dt;swingAnim(u,Math.min(1,u.t/.55));if(u.t>=.32&&!u.hit){u.hit=true;const t=u.tgt;if(t&&!t.dead&&t.pos.distanceTo(u.pos)<u.range+.8)hurt(u,t,u.atk,.6)}
-  if(u.t>.55){u.st='idle';u.hit=false;u.cd=R(.8,1.3)}walkAnim(u,0,dt);return}
- if(u.st==='roll'){u.t+=dt;u.pos.addScaledVector(u.dodgeV,dt);u.mesh.userData.body.rotation.z=u.t*14*u.side;if(u.t>.32){u.st='idle';u.mesh.userData.body.rotation.z=0}return}
- if(!goal){
-  if(u.tgt&&(u.tgt.dead||u.tgt.broken||(u.tgt.player&&player.covert>0&&!u.avenger)))u.tgt=null;
-  if(u.avenger&&player&&!player.dead&&!player.broken&&!(player.covert>0))u.tgt=player;
-  const A=u.team==='A';let aggro=60,anchor=null;
-  if(A&&(order==='rally'||(order==='slaves'&&!u.slave))){anchor=player.pos;aggro=9}
-  if(!u.tgt||Math.random()<.01){const ref=anchor?{pos:anchor}:u;u.tgt=nearest(ref,foes,aggro,v=>!v.broken&&!(v.player&&player.covert>0))}
-  if(u.tgt){const d=u.pos.distanceTo(u.tgt.pos);
-   if(A&&order==='flank'&&d>7){const c=centroid(foes);goal=c?c.clone().add(new THREE.Vector3(u.side*11,0,0)):u.tgt.pos}
-   else if(d>u.range)goal=u.tgt.pos;
-   else{u.face=Math.atan2(u.tgt.pos.x-u.pos.x,u.tgt.pos.z-u.pos.z);
-    if(u.cd<=0){u.st='atk';u.t=0;u.hit=false;
-     const t=u.tgt;if(!t.player&&!t.broken&&t.st!=='atk'&&Math.random()<t.agi){t.st='roll';t.t=0;t.inv=.35;const dir=t.pos.clone().sub(u.pos).setY(0).normalize();t.dodgeV.set(-dir.z*t.side,0,dir.x*t.side).multiplyScalar(9);}}}}
-  else if(anchor){const i=units.indexOf(u),a=i*1.3;goal=anchor.clone().add(new THREE.Vector3(Math.cos(a)*3.2,0,Math.sin(a)*3.2));if(goal.distanceTo(u.pos)<.8)goal=null}
- }
- // slave defection
- if(u.slave&&u.team==='A'&&u.p.origin!==G.country&&u.p.loyalty<35){u.defT-=dt;if(u.defT<=0){u.defT=4;const a=alliesOf(u).length,e=foes.length;if(e>a&&Math.random()<.3)defect(u)}}
- if(goal){tmp.subVectors(goal,u.pos).setY(0);const d=tmp.length();if(d>.3){sp=u.spd*(warcry>0&&u.team==='A'?1.15:1);u.pos.addScaledVector(tmp.normalize(),sp*dt);u.face=Math.atan2(tmp.x,tmp.z)}}
- walkAnim(u,sp,dt);
+ const ud=u.mesh.userData;let goal=null,sp=0;
+ if(u.busy){const f=u.busy;if(fates.includes(f)&&f.stage!=='act'){u.face=Math.atan2(f.v.pos.x-u.pos.x,f.v.pos.z-u.pos.z);resetPose(ud);ud.armR.rotation.x=-.6;return}u.busy=null}
+ if(u.st==='wind'||u.st==='strike'){duelSwing(u,dt);return}
+ if(u.st==='roll'){u.t+=dt;u.pos.addScaledVector(u.dodgeV,dt);resetPose(ud);ud.body.rotation.z=u.t*16*u.side;if(u.t>.35){u.st='idle';ud.body.rotation.z=0}return}
+ if(u.st==='block'){u.t+=dt;resetPose(ud);ud.armL.rotation.x=-1.5;if(u.t>.7)u.st='idle';return}
+ const o=u.opp;
+ if(o&&(o.dead||o.leashTo||o.opp!==u))u.opp=null;
+ if(u.opp&&!o.kneel&&phase==='fight'){const d=u.pos.distanceTo(o.pos);
+  if(d>2.2)goal=o.pos;
+  else{u.face=Math.atan2(o.pos.x-u.pos.x,o.pos.z-u.pos.z);const perp=new V3(Math.cos(u.face),0,-Math.sin(u.face));u.pos.addScaledVector(perp,u.side*.7*dt);if(d<1.5)u.pos.addScaledVector(new V3(Math.sin(u.face),0,Math.cos(u.face)),-1.5*dt);
+   if(Math.random()<dt*.3)u.side*=-1;
+   if(u.cd<=0){u.st='wind';u.t=0;u.hit=false;if(!o.player&&o.st==='idle'&&o.active()){const r=Math.random();if(r<o.agi){o.st='roll';o.t=0;const dir=o.pos.clone().sub(u.pos).setY(0).normalize();o.dodgeV.set(-dir.z*o.side,0,dir.x*o.side).add(dir).multiplyScalar(6)}else if(r<o.agi+o.blk){o.st='block';o.t=0}}}
+   u.ph+=dt*3;walkAnim(ud,u.ph,.3);ud.armL.rotation.x=-.5;return}}
+ else{
+  if(phase==='fight'&&u.team==='B')goal=new V3(u.home.x,0,Math.min(-4,u.home.z+bt*1.2));
+  else goal=u.home;
+  if(goal.distanceTo(u.pos)<.5){goal=null;u.face=u.team==='A'?Math.PI:0}}
+ if(goal){tmp.subVectors(goal,u.pos).setY(0);const d=tmp.length();if(d>.3){sp=u.spd*(warcry>0&&u.team==='A'?1.2:1)*(u.opp?1:.7);u.pos.addScaledVector(tmp.normalize(),sp*dt);u.face=Math.atan2(tmp.x,tmp.z)}}
+ u.ph+=dt*sp*2.6;resetPose(ud);walkAnim(ud,u.ph,Math.min(1,sp/3));
 }
-function defect(u){say(u,'I won’t kill my own kin!');u.team='B';u.p.role='follower';u.p.country=u.p.origin;u.culture=u.p.origin;u.tgt=null;u.build();u.mesh.position.copy(u.pos);stats.defected.push(u.p);log(`${u.p.name} turned on you and rejoined ${C[u.p.origin].name}.`,'bad')}
-function centroid(list){if(!list.length)return null;const c=new THREE.Vector3();for(const v of list)c.add(v.pos);return c.divideScalar(list.length)}
+function duelSwing(u,dt){const ud=u.mesh.userData,o=u.opp;u.t+=dt;resetPose(ud);
+ if(u.st==='wind'){ud.armR.rotation.x=-2.6*Math.min(1,u.t/.4);if(u.t>=.4){u.st='strike';u.t=0}}
+ else{ud.armR.rotation.x=-2.6+3.4*Math.min(1,u.t/.15);if(!u.hit&&u.t>.08){u.hit=true;if(o&&o.active()&&o.pos.distanceTo(u.pos)<2.8)hurt(u,o,u.atk,.5)}if(u.t>.35){u.st='idle';u.cd=R(.9,1.4)}}
+ if(o)u.face=Math.atan2(o.pos.x-u.pos.x,o.pos.z-u.pos.z)}
 function ctrlPlayer(u,dt){
  const ud=u.mesh.userData;
- if(u.covert>0){u.covert-=dt;if(u.covert<=0){setOpacity(u,1)}}
+ if(u.covert>0){u.covert-=dt;if(u.covert<=0)setOpacity(u,1)}
  if(u.leap){u.leap.t+=dt/.45;const t=Math.min(1,u.leap.t);u.pos.lerpVectors(u.leap.from,u.leap.to,t);u.mesh.position.y=Math.sin(t*Math.PI)*4;
-  if(t>=1){u.mesh.position.y=0;const p=u.pos.clone();u.leap=null;addDome(p,5,4);ring(p,5,0x9be7ff);for(const e of enemiesOf(u))if(e.pos.distanceTo(p)<4)e.vel.add(e.pos.clone().sub(p).setY(0).normalize().multiplyScalar(10))}return}
+  if(t>=1){u.mesh.position.y=0;const p=u.pos.clone();u.leap=null;addDome(p,5,4);ring(p,5,0x9be7ff);for(const e of units)if(e.team==='B'&&e.active()&&e.pos.distanceTo(p)<4)e.vel.add(e.pos.clone().sub(p).setY(0).normalize().multiplyScalar(10))}return}
  if(u.st==='roll'){u.t+=dt;u.pos.addScaledVector(u.dodgeV,dt);ud.body.rotation.x=u.t*18;if(u.t>.35){u.st='idle';ud.body.rotation.x=0}return}
  u.hp=Math.min(u.maxHp,u.hp+dt*2);
- const v=moveVec(),bl=blocking();
- const sp=bl?2.6:(u.covert>0?8:u.spd);
+ const v=moveVec(),bl=blocking(),sp=bl?2.6:u.covert>0?8:u.spd;
  if(v.lengthSq()>.01){u.pos.addScaledVector(v,sp*dt);if(u.st!=='atk')u.face=Math.atan2(v.x,v.z)}
- walkAnim(u,v.length()*sp,dt);
- ud.armL.rotation.x=bl?-1.5:ud.armL.rotation.x;
- if(u.st==='atk'){u.t+=dt;swingAnim(u,Math.min(1,u.t/.32));
-  if(u.t>=.16&&!u.hit){u.hit=true;const f=new THREE.Vector3(Math.sin(u.face),0,Math.cos(u.face));let n=0;
-   if(u.exec&&!u.exec.dead&&u.exec.broken){execute(u,u.exec);u.exec=null}
-   for(const e of enemiesOf(u)){if(e.broken)continue;tmp.subVectors(e.pos,u.pos).setY(0);const d=tmp.length();if(d<3.3&&tmp.normalize().dot(f)>.4){n++;let dmg=u.atk;if(u.strike){dmg*=3;floatTxt(e,'BACKSTAB','#cfc4ff')}hurt(u,e,dmg,1.4)}}
+ u.ph+=dt*v.length()*sp*2.6;resetPose(ud);walkAnim(ud,u.ph,Math.min(1,v.length()*2));if(bl)ud.armL.rotation.x=-1.5;
+ if(u.st==='atk'){u.t+=dt;const p=Math.min(1,u.t/.32);ud.armR.rotation.x=p<.5?-2.6*p*2:-2.6+3.6*(p-.5)*2;
+  if(u.t>=.16&&!u.hit){u.hit=true;const f=new V3(Math.sin(u.face),0,Math.cos(u.face));
+   for(const e of units){if(e.team!=='B'||!e.active())continue;tmp.subVectors(e.pos,u.pos).setY(0);const d=tmp.length();if(d<3.4&&tmp.normalize().dot(f)>.35){let dmg=u.atk;if(u.strike){dmg*=3;popAt(e.head(),I('eye'),'pop L',1)}hurt(u,e,dmg,1.3)}}
    if(u.strike){u.strike=false;u.covert=0;setOpacity(u,1)}}
-  if(u.t>.32){u.st='idle';u.hit=false}}
+  if(u.t>.32)u.st='idle'}
  cds.atk-=dt;
 }
-function addDome(p,r,t){const m=new THREE.Mesh(new THREE.SphereGeometry(r,24,16,0,Math.PI*2,0,Math.PI/2),new THREE.MeshBasicMaterial({color:0x9be7ff,transparent:true,opacity:.18,depthWrite:false}));m.position.copy(p);scene.add(m);domes.push({p:p.clone(),r,t,m})}
-const rings=[];
-function ring(p,r,c){const m=new THREE.Mesh(new THREE.RingGeometry(.5,1,32),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.8,side:THREE.DoubleSide,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.copy(p).setY(.2);scene.add(m);rings.push({m,r,t:0})}
-const playerDome=new THREE.Mesh(new THREE.SphereGeometry(1,24,16,0,Math.PI*2,0,Math.PI/2),new THREE.MeshBasicMaterial({color:0xffe680,transparent:true,opacity:.16,depthWrite:false}));scene.add(playerDome);playerDome.visible=false;
+function addDome(p,r,t){const m=new THREE.Mesh(new THREE.SphereGeometry(r,24,16,0,Math.PI*2,0,Math.PI/2),new THREE.MeshBasicMaterial({color:0x9be7ff,transparent:true,opacity:.2,depthWrite:false}));m.position.copy(p);scene.add(m);domes.push({p:p.clone(),r,t,m})}
+function ring(p,r,c){const m=new THREE.Mesh(new THREE.RingGeometry(.6,1,32),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.85,side:THREE.DoubleSide,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.copy(p).setY(.15);scene.add(m);rings.push({m,r,t:0})}
+const playerDome=new THREE.Mesh(new THREE.SphereGeometry(1,24,16,0,Math.PI*2,0,Math.PI/2),new THREE.MeshBasicMaterial({color:0xffe680,transparent:true,opacity:.18,depthWrite:false}));scene.add(playerDome);playerDome.visible=false;
 
-function updateBattle(dt){
- bt+=dt;warcry=Math.max(0,warcry-dt);
- for(const k of['dodge','covert','cry','shock','leap'])cds[k]=Math.max(0,cds[k]-dt);
+function updBattle(dt){
+ if(phase==='fight')bt+=dt;warcry=Math.max(0,warcry-dt);for(const k in cds)if(k!=='atk')cds[k]=Math.max(0,cds[k]-dt);
+ matchT-=dt;if(phase==='fight'&&matchT<=0){matchT=.25;matchmake()}
  for(const u of units)updUnit(u,dt);
- for(let i=domes.length-1;i>=0;i--){const d=domes[i];d.t-=dt;d.m.material.opacity=.18*Math.min(1,d.t);if(d.t<=0){scene.remove(d.m);domes.splice(i,1)}}
- for(let i=rings.length-1;i>=0;i--){const g=rings[i];g.t+=dt*2.2;g.m.scale.setScalar(1+g.t*g.r);g.m.material.opacity=.8*(1-g.t);if(g.t>=1){scene.remove(g.m);rings.splice(i,1)}}
- const bl=player&&!player.dead&&blocking();playerDome.visible=bl;if(bl){playerDome.position.copy(player.pos);playerDome.scale.setScalar(domeR())}
- // camera
- camGoal.set(player.pos.x,0,player.pos.z);
- // end conditions
- const foes=units.filter(u=>!u.dead&&u.team==='B'),mine=units.filter(u=>!u.dead&&u.team==='A');
- if(!fateLock){
-  if(battleKind==='duel'&&duelFoe&&(duelFoe.dead||duelFoe.team==='A')){const killed=duelFoe.dead;setTimeout(()=>{if(mode==='battle')endDuel(killed)},1200);fateLock=true}
-  else if(foes.length===0&&bt>2){fateLock=true;setTimeout(()=>endBattle(true),1400)}
-  else if(mine.length===0){fateLock=true;setTimeout(()=>endBattle(false,'Your whole host has fallen.'),1200)}
- }
- hud(foes.length,mine.length);
+ updFates(dt);
+ for(let i=duels.length-1;i>=0;i--){const d=duels[i];if(d.a.opp!==d.b||d.b.opp!==d.a){scene.remove(d.m);duels.splice(i,1);continue}d.m.position.set((d.a.pos.x+d.b.pos.x)/2,.06,(d.a.pos.z+d.b.pos.z)/2)}
+ for(let i=domes.length-1;i>=0;i--){const d=domes[i];d.t-=dt;if(d.t<=0){scene.remove(d.m);domes.splice(i,1)}}
+ for(let i=rings.length-1;i>=0;i--){const g=rings[i];g.t+=dt*2.2;g.m.scale.setScalar(1+g.t*g.r);g.m.material.opacity=.85*(1-g.t);if(g.t>=1){scene.remove(g.m);rings.splice(i,1)}}
+ for(let i=drops.length-1;i>=0;i--){const b=drops[i];b.t+=dt;b.v.y-=9*dt;b.m.position.addScaledVector(b.v,dt);if(b.m.position.y<.05){b.m.position.y=.05;b.v.set(0,0,0)}if(b.t>4){scene.remove(b.m);drops.splice(i,1)}}
+ playerDome.visible=blocking();if(playerDome.visible){playerDome.position.copy(player.pos);playerDome.scale.setScalar(domeR())}
+ if(phase==='fight'&&!endLock){const foes=units.filter(u=>u.team==='B'&&u.active()).length;
+  if(foes===0&&fates.length===0&&player.active()){endLock=true;setTimeout(()=>endBattle(true),1500)}}
+ renderBHudLive();
 }
+function renderBHud(){
+ if(mode!=='battle')return renderVHud();
+ renderVHud();
+ const ab=[['atk','sword','Attack','J','r'],['blk','shield','Block','K','u'],['conv','swirl','Convert','E','y'],['covert','eye','Covert','R','g'],['dodge','roll','Dodge','Spc','u'],...POW.filter(p=>p.key).map(p=>[p.id,p.ic,p.name,p.key,'y'])];
+ $('#acts').innerHTML=ab.map(([id,ic,n,k,c])=>{const pw=POW.find(p=>p.id===id),lk=pw&&!has(id);return`<button class="b ${c} ab ${id==='atk'?'big':''} ${lk?'lock':''}" data-a="${id}" title="${n}${lk?' (needs '+pw.need+' power)':''}" aria-label="${n}">${I(lk?'lock':ic)}<kbd>${lk?pw.need+'⚡':k}</kbd><span class="cd"></span></button>`}).join('');
+ document.querySelectorAll('#acts .ab').forEach(el=>{const id=el.dataset.a;
+  if(id==='blk'){el.onpointerdown=e=>{e.preventDefault();touchBlock=true};el.onpointerup=el.onpointerleave=el.onpointercancel=()=>touchBlock=false}
+  else el.onpointerdown=e=>{e.preventDefault();act(id)}});
+}
+function renderBHudLive(){
+ if(!player)return;$('#hpI').style.width=clamp(player.hp/player.maxHp*100,0,100)+'%';
+ const a=units.filter(u=>u.team==='A'&&u.active()).length,b=units.filter(u=>u.team==='B'&&u.active()).length;
+ const ht=`<span style="color:#8fe05a">${a}</span>${I('swords')}<span style="color:#ff6a5a">${b}</span>`;if($('#vs').dataset.h!==ht){$('#vs').dataset.h=ht;$('#vs').innerHTML=ht}
+ document.querySelectorAll('#acts .ab').forEach(el=>{const id=el.dataset.a,tot={atk:.42,dodge:.9,covert:9,conv:8,cry:14,shock:11,aegis:15}[id];const c=el.querySelector('.cd');if(c)c.style.height=tot?clamp(cds[id]/tot*100,0,100)+'%':'0'});
+}
+function endBattle(win,msg){
+ if(mode!=='battle')return;const s=stats;
+ for(const p of s.fallen){p.level=0;p.kills=0;p.slaves=0;const i=G.slaves.indexOf(p);if(i>=0)G.slaves.splice(i,1)}
+ for(const p of[...s.captured,...s.defected]){G.followers=G.followers.filter(x=>x!==p);G.slaves=G.slaves.filter(x=>x!==p)}
+ for(const p of s.newP){if(s.captured.includes(p)||s.defected.includes(p))continue;if(p.role==='slave'){if(!G.slaves.includes(p))G.slaves.push(p)}else if(!G.followers.includes(p)){p.deploy=true;G.followers.push(p)}}
+ for(const f of G.followers)f.level=Math.max(f.level,lvlOf(f));
+ const loot=win?10+s.chains*3+s.kills*2:0;G.gold+=loot;
+ if(battleKind==='war'){G.wars++;G.trade*=.25;G.embargo=2;G.warCalled=false;G.tradeDir=Math.random()<.5?1:-1;G.standing=clamp(G.standing+(win?8:-10),0,100)}
+ if(battleKind==='duel'&&s.ascend){G.elite=true;G.belief=clamp(G.belief-10,-100,100)}
+ const fallenF=s.fallen.filter(p=>G.followers.includes(p));
+ const stars=win?1+(fallenF.length===0?1:0)+(!s.knelt?1:0):0;
+ const heads=(list,ic,bg)=>list.length?`<div class="heads">${list.map(p=>`<span title="${esc(p.name)}" style="background:${bg||C[p.origin].css}">${I(ic)}</span>`).join('')}</div>`:'';
+ const newSlaves=s.newP.filter(p=>p.role==='slave'&&G.slaves.includes(p)),newFol=s.newP.filter(p=>p.role!=='slave'&&G.followers.includes(p));
+ dialog(`<div class="ribbon ${win?'':'lose'}">${win?'VICTORY':'DEFEAT'}</div>
+  <div class="stars">${[0,1,2].map(i=>`<svg class="ic ${i===1?'m':''} ${i<stars?'':'off'}"><use href="#i-star"/></svg>`).join('')}</div>
+  ${msg?`<div class="line">${msg}</div>`:''}
+  ${battleKind==='duel'?`<div class="line">${s.ascend?I('crown')+' You are now an Elite':I('chain')+' You spared the Elite, so you did not rise'}</div>`:''}
+  <div class="loot">${loot?`<div>${I('coin')}+${loot}</div>`:''}<div>${I('star')}+${rankPts()-s.rank0}</div><div>${I('bolt')}+${powPts()-s.pow0}</div></div>
+  ${newSlaves.length?`<div class="line">${I('chain')} New slaves</div>${heads(newSlaves,'chain')}`:''}
+  ${newFol.length?`<div class="line">${I('free')} Freed, now with you</div>${heads(newFol,'sword')}`:''}
+  ${fallenF.length?`<div class="line">${I('skull')} Fallen: back to level 0</div>${heads(fallenF,'skull','#555')}`:''}
+  ${s.captured.length?`<div class="line">${I('chain')} Taken by the enemy</div>${heads(s.captured,'chain','#555')}`:''}
+  ${s.defected.length?`<div class="line">${I('free')} Turned on you</div>${heads(s.defected,'free','#555')}`:''}
+  <button class="b y" id="home" style="margin-top:10px">${I('home')}Home</button>`);
+ on('home',()=>{closeDlg();enterVillage()});
+}
+function playerDies(){if(mode!=='battle')return;G.kills=0;G.enslaved=0;G.elite=false;G.lastRank=0;G.lastPow=0;G.belief=Math.round(G.belief/2);G.standing=Math.max(20,G.standing-20);
+ endBattle(false,`${I('skull')} You died. You start again at zero.`)}
+function playerChained(){if(mode!=='battle')return;setMode('over');clearBattle();
+ dialog(`<div class="ribbon lose">CHAINED</div><div class="line" style="margin-top:14px">${I('chain')} You are now a slave of ${C[other(G.country)].name}</div><button class="b y" id="again" style="margin-top:10px">${I('home')}New life</button>`);
+ on('again',()=>{closeDlg();showTitle()})}
+function dialog(h){$('#dlgIn').innerHTML=h;$('#dlg').classList.remove('hide');const b=$('#dlgIn button');if(b)b.focus()}
+function closeDlg(){$('#dlg').classList.add('hide')}
+function showTitle(){clearBattle();if(vp){scene.remove(vp.m);vp=null}for(const w of walkers)scene.remove(w.m);walkers.length=0;
+ if(!G)newGame('elyra');buildVillage();setMode('title');$('#title').classList.remove('hide')}
 
-/* ---------- HUD & fx ---------- */
-const fx=$('#fx');const floats=[];
-function floatTxt(u,t,c){const d=document.createElement('div');d.className='fl';d.textContent=t;d.style.color=c;fx.appendChild(d);floats.push({d,p:u.headPos(),t:0,life:1})}
-function say(u,t){if(!u||!u.mesh)return;const d=document.createElement('div');d.className='say';d.textContent=t;fx.appendChild(d);floats.push({d,u,t:0,life:2.2,say:1})}
-function fxClear(){for(const f of floats)f.d.remove();floats.length=0;tags.forEach(t=>t.remove());tags.length=0}
-const tags=[];
-const sv=new THREE.Vector3();
-function updFx(dt){
- for(let i=floats.length-1;i>=0;i--){const f=floats[i];f.t+=dt;const p=f.say?f.u.headPos().add(new THREE.Vector3(0,.6,0)):f.p.clone().add(new THREE.Vector3(0,f.t*1.5,0));
-  sv.copy(p).project(camera);f.d.style.left=(sv.x*.5+.5)*innerWidth+'px';f.d.style.top=(-sv.y*.5+.5)*innerHeight+'px';f.d.style.opacity=Math.min(1,(f.life-f.t)*3);
-  if(f.t>f.life){f.d.remove();floats.splice(i,1)}}
- // avenger / elite name tags
- let k=0;for(const u of units){if(u.dead||!(u.avenger||u.elite))continue;let d=tags[k];if(!d){d=document.createElement('div');d.className='tag';fx.appendChild(d);tags.push(d)}
-  d.textContent=u.avenger?`${u.p.name}, reborn, remembers you`:u.p.name;sv.copy(u.headPos()).add(new THREE.Vector3(0,.3,0)).project(camera);d.style.left=(sv.x*.5+.5)*innerWidth+'px';d.style.top=(-sv.y*.5+.5)*innerHeight+'px';d.style.display='';k++}
- for(;k<tags.length;k++)tags[k].style.display='none';
-}
-function log(t,c){const d=document.createElement('div');d.textContent=t;if(c==='bad')d.style.color='#ffb3a8';$('#log').prepend(d);while($('#log').children.length>5)$('#log').lastChild.remove();setTimeout(()=>d.remove(),6000)}
-function buildAbil(){
- const b=[['atk','Attack','J','red'],['blk','Block','K','blue'],['conv','Convert','E','gold'],['covert','Covert','R','grey'],['dodge','Dodge','Spc','blue']];
- for(const p of POW)if(p.key)b.push([p.id,p.name,p.key,'gold']);
- $('#abil').innerHTML=b.map(([id,n,k,c])=>`<button class="btn ${c} ab" data-a="${id}" title="${n}">${n}<kbd>${k}</kbd><span class="cd"></span></button>`).join('');
- for(const el of document.querySelectorAll('.ab')){const id=el.dataset.a;
-  if(id==='blk'){el.addEventListener('pointerdown',e=>{e.preventDefault();touchBlock=true});for(const ev of['pointerup','pointerleave','pointercancel'])el.addEventListener(ev,()=>touchBlock=false)}
-  else el.addEventListener('pointerdown',e=>{e.preventDefault();act(id)})}
-}
-function hud(nf,nm){
- const r=rankIdx();$('#hName').textContent=G.name;$('#hRank').textContent=`${C[G.country].ranks[r]} of ${C[G.country].name}`;
- $('#hHp').style.width=clamp(player.hp/player.maxHp*100,0,100)+'%';
- $('#hBel').textContent=belLabel(G.belief);$('#hBelM').style.left=(50-G.belief/2)+'%';
- const rk=creed()==='peace'?'kills':'chains',pw=creed()==='peace'?'chains':'kills';
- $('#hPts').innerHTML=`Rank from ${rk}: <b>${rankPts()}</b> · Power from ${pw}: <b>${powPts()}</b>`;
- $('#sc').textContent=`${nm} vs ${nf}`;
- $('#sc2').textContent=battleKind==='duel'?'Ascension duel':`War of season ${G.season}`+(warcry>0?' · War Cry!':'');
- for(const el of document.querySelectorAll('.ab')){const id=el.dataset.a,p=POW.find(x=>x.id===id);
-  el.classList.toggle('lock',!!p&&!has(id));const cd=el.querySelector('.cd');const tot={atk:.45,dodge:.9,covert:9,cry:14,shock:11,leap:15}[id];cd.style.height=tot?clamp(cds[id]/tot*100,0,100)+'%':'0'}
- // context prompt
- const pr=$('#prompt');const t=player&&!player.broken?nearest(player,units,3.8,v=>v.broken&&!v.dead&&v.team==='B'&&(!v.claimedBy||!v.offered)):null;
- if(t){let s;if(t.slave&&t.p.origin===G.country)s=`<kbd>E</kbd> Free ${esc(t.p.name)}, one of your own people`;
-  else if(creed()==='war')s=t.offered?'They are choosing…':`<kbd>E</kbd> Offer ${esc(t.p.name)} the choice · <kbd>J</kbd> Kill without asking (dishonour)`;
-  else s=`${esc(t.p.name)} kneels. <kbd>E</kbd> Chain (+power) · <kbd>J</kbd> Kill (+rank)`;
-  pr.innerHTML=s;pr.classList.remove('hide')}else pr.classList.add('hide');
-}
-function setOrder(o){order=o;for(const b of document.querySelectorAll('#orders .btn'))b.classList.toggle('on',b.dataset.o===o);
- if(mode==='battle')log({charge:'Charge! Followers attack at will.',rally:'Rally! Followers guard you.',flank:'Flank! Followers circle the enemy’s sides.',slaves:'Slaves first! Slaves charge while followers hold by you.'}[o])}
-document.querySelectorAll('#orders .btn').forEach(b=>b.addEventListener('click',()=>setOrder(b.dataset.o)));
-
-/* ---------- input ---------- */
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(e.target.tagName==='SELECT'||e.target.tagName==='INPUT')return;
- if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();
- if(e.repeat){keys.add(k);return}keys.add(k);
- if(mode!=='battle')return;
- ({j:'atk',e:'conv',r:'covert',' ':'dodge',z:'cry',x:'shock',c:'leap'})[k]&&act(({j:'atk',e:'conv',r:'covert',' ':'dodge',z:'cry',x:'shock',c:'leap'})[k]);
- if('1234'.includes(k)&&k.length===1)setOrder(['charge','rally','flank','slaves'][+k-1]);
-});
+/* ================= INPUT ================= */
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();keys.add(k);if(e.repeat)return;
+ if(mode==='battle'){const m={j:'atk',e:'conv',r:'covert',' ':'dodge',z:'cry',x:'shock',c:'aegis','1':'1','2':'2'}[k];if(m)act(m);if(k==='enter'&&phase==='deploy')startFight()}
+ if(k==='escape')closeBubble()});
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
-addEventListener('blur',()=>{keys.clear();mouseBlock=false});
-renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;if(e.button===0)act('atk');if(e.button===2)mouseBlock=true});
+addEventListener('blur',()=>{keys.clear();mouseBlock=false;touchBlock=false});
+renderer.domElement.addEventListener('pointerdown',e=>{
+ if(mode==='village'){villageTap(e);return}
+ if(mode!=='battle')return;
+ if(selCard){mouse.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(mouse,camera);const p=new V3();if(ray.ray.intersectPlane(groundPlane,p)){if(p.z>12&&p.z<26&&Math.abs(p.x)<20)deploy(selCard,p.x,p.z);else popAt(p.setY(1),I('lock'),'pop L',.8)}return}
+ if(e.pointerType==='mouse'){if(e.button===0)act('atk');if(e.button===2)mouseBlock=true}});
 addEventListener('pointerup',e=>{if(e.button===2)mouseBlock=false});
 renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
 let zoom=1;renderer.domElement.addEventListener('wheel',e=>{zoom=clamp(zoom*(e.deltaY>0?1.1:.9),.6,1.7)},{passive:true});
-(function joystick(){const j=$('#joy'),k=j.querySelector('i');let id=null;
- j.addEventListener('pointerdown',e=>{id=e.pointerId;j.setPointerCapture(id);mv(e)});
- j.addEventListener('pointermove',e=>{if(e.pointerId===id)mv(e)});
+(function(){const j=$('#joy'),k=j.querySelector('i');let id=null;
+ j.addEventListener('pointerdown',e=>{id=e.pointerId;j.setPointerCapture(id);mv(e)});j.addEventListener('pointermove',e=>{if(e.pointerId===id)mv(e)});
  const end=()=>{id=null;joy.x=joy.y=0;k.style.transform=''};j.addEventListener('pointerup',end);j.addEventListener('pointercancel',end);
- function mv(e){const r=j.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/(r.width/2),y=(e.clientY-r.top-r.height/2)/(r.height/2);const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}joy.x=x;joy.y=y;k.style.transform=`translate(${x*36}px,${y*36}px)`}
-})();
+ function mv(e){const r=j.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/(r.width/2),y=(e.clientY-r.top-r.height/2)/(r.height/2);const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}joy.x=x;joy.y=y;k.style.transform=`translate(${x*34}px,${y*34}px)`}})();
+for(const c of document.querySelectorAll('.crest')){const go=()=>{newGame(c.dataset.c);$('#title').classList.add('hide');enterVillage()};c.onclick=go;c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}}
+on('newG',()=>{closeBubble();dialog(`<div class="line" style="font-size:24px">${I('home')} New life?</div><div style="display:flex;gap:10px;justify-content:center;margin-top:10px"><button class="b g" id="nNo">No</button><button class="b r" id="nYes">Yes</button></div>`);on('nNo',closeDlg);on('nYes',()=>{closeDlg();G=null;showTitle()})});
 
-/* ---------- battle end ---------- */
-function endDuel(killed){
- if(killed){G.elite=true;ev(`You killed the Elite and took their seat. You are now a Concord Elite. The Concord calls it a peaceful succession.`);G.belief-=10}
- else ev('You chained the Elite instead of killing them. Their power is yours to command, but the seat stays empty: in the Concord, only blood buys rank.');
- endBattle(true,killed?'The seat is yours. The Concord records a "peaceful succession".':'You spared the Elite’s life, and so you did not rise.');
-}
-function endBattle(win,msg){
- if(mode!=='battle')return;mode='peace';paused=false;
- const s=stats;
- // reconcile people
- for(const p of s.fallen){p.level=0;p.kills=0;p.slaves=0;if(G.slaves.includes(p)){G.slaves.splice(G.slaves.indexOf(p),1)}}
- const fallenF=s.fallen.filter(p=>G.followers.includes(p));
- for(const p of s.captured){G.followers=G.followers.filter(x=>x!==p);G.slaves=G.slaves.filter(x=>x!==p)}
- for(const p of s.defected){G.slaves=G.slaves.filter(x=>x!==p);G.followers=G.followers.filter(x=>x!==p)}
- for(const p of s.newSlaves){const nu=units.find(u=>u.p===p);if(!nu||nu.dead||nu.team!=='A')continue;if(p.role==='slave'){if(!G.slaves.includes(p)){p.job='farm';G.slaves.push(p)}}else if(!G.followers.includes(p)){p.deploy=true;G.followers.push(p)}}
- for(const f of G.followers)f.level=lvlOf(f);
- // the dead enemies return at zero (grudges); spoils
- const spoils=win?10+s.chained*2+s.kills:0;G.gold+=spoils;
- if(battleKind==='war'){G.wars++;G.trade*= .25;G.embargo=2;G.warCalled=false;G.tradeDir=Math.random()<.5?1:-1;G.standing+=win?8:-10}
- checkRankUp();
- G.belief=clamp(G.belief,-100,100);G.standing=clamp(G.standing,0,100);
- const lines=[
-  `You killed <b>${s.kills}</b> and chained <b>${s.chained}</b>.`+(s.offered?` You offered the choice ${s.offered} time${s.offered>1?'s':''}.`:'')+(s.freed?` You freed ${s.freed} of your own people.`:''),
-  fallenF.length?`Fallen, and starting over at zero: ${fallenF.map(p=>esc(p.name)).join(', ')}.`:'None of your followers fell.',
-  s.captured.length?`Taken as slaves by the enemy: ${s.captured.map(p=>esc(p.name)).join(', ')}.`:'',
-  s.defected.length?`Turned against you: ${s.defected.map(p=>esc(p.name)).join(', ')}.`:'',
-  s.newSlaves.length?`Joined your household: ${s.newSlaves.map(p=>esc(p.name)+(p.role==='slave'?' (slave, owned by '+esc(p.owner)+')':' (freed, now a follower)')).join(', ')}.`:'',
-  s.dishonor?`<span style="color:#ffb3a8">You killed ${s.dishonor} without offering the choice. Your standing suffers.</span>`:'',
-  spoils?`Spoils: +${spoils} gold.`:'',
-  battleKind==='war'?'The war has settled the trade imbalance for now, but trade between the countries is cut for two seasons.':''
- ].filter(Boolean);
- ev((win?'Victory. ':'Defeat. ')+lines.join(' ').replace(/<[^>]+>/g,''));
- clearUnits();$('#hud').classList.add('hide');
- dialog(`<h2 style="font-size:36px">${win?'Victory':'Defeat'}</h2>${msg?`<p><b>${esc(msg)}</b></p>`:''}${lines.map(l=>`<p style="margin:6px 0">${l}</p>`).join('')}<div class="row" style="margin-top:12px"><button class="btn gold" id="toPeace">Return home</button></div>`);
- $('#toPeace').onclick=()=>{closeDlg();showPeace()};
-}
-function checkRankUp(){const r=rankIdx();if(r>G.lastRank&&!G.elite){const d=r-G.lastRank;G.lastRank=r;
- if(creed()==='peace'){G.belief-=10*d;ev(`You rose to ${C[G.country].ranks[r]}. People step aside when you pass. Something in you has hardened.`)}
- else{G.belief+=10*d;ev(`You rose to ${C[G.country].ranks[r]}. The Council asks your opinion now, and you find you prefer talking to fighting.`)}}}
-
-/* ---------- peacetime ---------- */
-function showPeace(){
- mode='peace';clearUnits();village.visible=true;buildVillage();
- if(G.events.length===0)ev('A quiet season.');
- renderPeace();$('#peace').classList.remove('hide');
-}
-function buildVillage(){
- while(village.children.length)village.remove(village.children[0]);
- const me=G.country;banners[0].material.color.set(C[me].body);
- village.add(hut(-10,30,C[me].body),hut(-4,33,C[me].trim),hut(9,31,C[me].body));
- for(let i=0;i<4;i++)village.add(cow(R(2,8),R(20,26)));
- G.slaves.forEach((s,i)=>{const m=makeChar(s.origin,{slave:true,origin:s.origin});const pos={farm:[-24+R(-6,6),46+R(-4,4)],cattle:[R(2,8),R(19,27)],market:[14+R(-2,2),22+R(-2,2)],rest:[-6+R(-2,2),28+R(-1,1)]}[s.job];m.position.set(pos[0],0,pos[1]);m.rotation.y=R(0,6);village.add(m)});
- G.followers.forEach((f,i)=>{const m=makeChar(me,{});m.position.set(-12+i*2.2,0,18);m.rotation.y=Math.PI*.1;village.add(m)});
- const pm=makeChar(me,{leader:true,elite:G.elite});pm.position.set(0,0,16);village.add(pm);
-}
-function renderPeace(){
- const me=C[G.country],fo=C[other(G.country)],r=rankIdx(),rk=creed()==='peace'?'kills':'chains',pw=creed()==='peace'?'chains':'kills';
- const next=r<4?RANK_T[r+1]:null;
- const cnt=j=>G.slaves.filter(s=>s.job===j).length;
- const tradePos=50+G.trade/2;const deficit=G.trade<0?C.elyra.name:C.drakmor.name;
- const upk=1+G.followers.length+G.slaves.length;
- const foodIn=cnt('farm')*3+cnt('cattle'),goldIn=cnt('cattle')*2+cnt('market')*(G.embargo?1.5:3);
- const plMand=G.kills+G.enslaved>=5;
- let banner='';
- if(rankPts()>=RANK_T[4]&&!G.elite){banner=creed()==='peace'?`<div class="banner g">You have the kills to rise. A Concord Elite holds the seat you need, and in the Concord seats change hands one way only. <div class="row" style="margin-top:8px"><button class="btn red" id="duel">Challenge the Elite</button></div></div>`
-  :`<div class="banner g">You have taken enough captives to stand for the Council. The Elders vote by agreement. <div class="row" style="margin-top:8px"><button class="btn blue" id="vote">Ask the Council for a vote</button></div></div>`}
- if(G.warCalled)banner+=`<div class="banner">War is called! ${esc(G.caller)} <div class="row" style="margin-top:8px"><button class="btn red" id="march">March to war</button>${plMand?'<span class="chip">You are drafted: you have too many kills and chains to stay home</span>':'<button class="btn grey" id="skip">Stay home (standing −15)</button>'}</div></div>`;
- $('#peaceIn').innerHTML=`
- <div class="row" style="justify-content:space-between"><div><h2 style="font-size:clamp(28px,4vw,40px)">Season ${G.season}: peacetime in ${me.name}</h2><div class="sub">${esc(G.name)}, ${me.ranks[r]} of ${me.full}${G.elite?' · you may call wars':''}</div></div>
- <div class="row"><button class="btn grey" id="newG">New life</button>${G.elite&&!G.warCalled?'<button class="btn red" id="call">Call a war</button>':''}${G.warCalled?'':'<button class="btn" id="endS">End season</button>'}</div></div>
- ${banner}
- <div class="sec"><div class="sm sub">Trade between the valleys: the marker drifts toward the country that is getting the worse deal. Past either black line, that country's leaders call war.</div>
- <div class="trade"><span class="lim" style="left:20%"></span><span class="lim" style="left:80%"></span><b style="left:${clamp(tradePos,2,98)}%"></b></div>
- <div class="row sm" style="justify-content:space-between"><span>${C.elyra.name} losing out</span><span>${Math.abs(G.trade)<10?'Balanced':deficit+' is losing out'}${G.embargo?' · trade cut by war for '+G.embargo+' more season'+(G.embargo>1?'s':''):''}</span><span>${C.drakmor.name} losing out</span></div></div>
- <div class="grid">
-  <div class="card"><div class="lbl">Gold</div><div class="ti">${Math.floor(G.gold)}</div><div class="sm">+${goldIn} next season</div></div>
-  <div class="card"><div class="lbl">Food</div><div class="ti">${G.food}</div><div class="sm">+${foodIn} grown, −${upk} eaten</div></div>
-  <div class="card"><div class="lbl">Standing in ${me.name}</div><div class="ti">${Math.round(G.standing)}</div><div class="bar"><i style="width:${G.standing}%"></i></div><div class="sm">${creed()==='peace'?'Rises with kills':'Rises with captives'}</div></div>
-  <div class="card"><div class="lbl">Rank (from ${rk})</div><div class="ti">${me.ranks[r]}</div><div class="sm">${rankPts()} ${rk}${next!=null&&!G.elite?` · next rank at ${next}`:''}</div></div>
-  <div class="card"><div class="lbl">Power (from ${pw})</div><div class="ti">${powPts()}</div><div class="sm">${POW.map(p=>`<span style="opacity:${powPts()>=p.need?1:.45}">${p.name} (${p.need})</span>`).join(' · ')}</div></div>
-  <div class="card"><div class="lbl">Conviction</div><div class="ti">${belLabel(G.belief)}</div><div class="blf"><b style="left:${50-G.belief/2}%"></b></div><div class="row sm" style="justify-content:space-between"><span>Mercy</span><span>Cruelty</span></div></div>
- </div>
- <div class="sec"><h3>Slaves (${G.slaves.length})</h3>
- <div class="sm sub" style="margin-bottom:6px">Slaves work for their owner in peacetime and can be sent into battle. Each eats 1 food. Loyalty falls with hard work and hunger and rises under a merciful master. Below 10 they run, and in battle against their homeland a disloyal slave may turn on you.</div>
- ${G.slaves.length?`<table class="stack"><thead><tr><th>Name</th><th>Taken from</th><th>Owner</th><th>Loyalty</th><th>Job</th><th>Send to war</th></tr></thead><tbody>${G.slaves.map(s=>`<tr><td><b>${esc(s.name)}</b></td><td>${C[s.origin].name}</td><td>${esc(s.owner==='you'?'You':s.owner)}</td><td><span class="lb"><i style="width:${s.loyalty}%;background:${s.loyalty<30?'#ff5a4e':s.loyalty<60?'#ffd24a':'#5fd35f'}"></i></span> ${Math.round(s.loyalty)}</td><td><select data-job="${s.id}" aria-label="Job for ${esc(s.name)}">${Object.entries(JOBS).map(([k,v])=>`<option value="${k}"${s.job===k?' selected':''}>${v}</option>`).join('')}</select></td><td><label><input type="checkbox" data-dep="${s.id}"${s.deploy?' checked':''}> Deploy</label></td></tr>`).join('')}</tbody></table>`:'<p class="sub">No slaves. Win battles to take some, or choose to kill instead.</p>'}
- </div>
- <div class="sec"><h3>Followers (${G.followers.length})</h3>
- <div class="sm sub" style="margin-bottom:6px">Each follower is a person climbing their own ladder. Anyone with 3 or more kills and chains combined must march when war is called.</div>
- <div class="scroll"><table class="stack"><thead><tr><th>Name</th><th>Rank</th><th>Level</th><th class="n">Kills</th><th class="n">Chains</th><th>War duty</th></tr></thead><tbody>${G.followers.map(f=>`<tr><td><b>${esc(f.name)}</b>${f.origin!==G.country?' <span class="chip">freed</span>':''}</td><td>${prRank(f)}</td><td>${f.level}${f.level===0&&f.kills===0?' <span class="chip">fresh</span>':''}</td><td class="n">${f.kills}</td><td class="n">${f.slaves}</td><td>${mandatory(f)?'<span class="chip">Mandatory</span>':`<label><input type="checkbox" data-fdep="${f.id}"${f.deploy?' checked':''}> March</label>`}</td></tr>`).join('')}</tbody></table></div>
- </div>
- <div class="sec"><h3>Spend</h3><div class="row">
-  <button class="btn gold" id="feast"${G.gold<8?' disabled':''}>Feast for slaves: +10 loyalty (8g)</button>
-  <button class="btn gold" id="train"${G.gold<10||!G.followers.length?' disabled':''}>Train weakest follower (10g)</button>
-  <button class="btn gold" id="hire"${G.gold<15||G.followers.length>=9?' disabled':''}>Hire a recruit (15g)</button>
- </div></div>
- <div class="sec"><h3>Chronicle</h3><div class="events">${G.events.map(e=>`<div>${esc(e)}</div>`).join('')}</div></div>`;
- const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};
- on('endS',endSeason);on('newG',showTitle);on('march',()=>startBattle('war'));on('duel',()=>startBattle('duel'));on('vote',councilVote);
- on('call',()=>{G.warCalled=true;G.caller=`You, an Elite, called this war. The people will remember who sent their children.`;renderPeace()});
- on('skip',()=>{G.standing=clamp(G.standing-15,0,100);G.warCalled=false;G.trade*=.4;G.embargo=2;const lost=Math.random()<.5;ev(`You stayed home while others marched. The war was ${lost?'lost':'won'} without you. Your neighbours talk.`);if(lost){G.gold=Math.max(0,G.gold-8);ev('The victors levied tribute: −8 gold.')}G.wars++;endSeason()});
- on('feast',()=>{G.gold-=8;G.slaves.forEach(s=>s.loyalty=clamp(s.loyalty+10,0,100));ev('You held a feast for your slaves. They ate well, for once.');renderPeace()});
- on('train',()=>{G.gold-=10;const f=G.followers.reduce((a,b)=>a.level<=b.level?a:b);f.level=Math.min(10,f.level+1);f.kills++;ev(`${f.name} trained hard and reached level ${f.level}.`);renderPeace()});
- on('hire',()=>{G.gold-=15;const p=person(G.country,'follower');G.followers.push(p);ev(`${p.name} joined your household as a fresh recruit.`);renderPeace();buildVillage()});
- for(const s of document.querySelectorAll('[data-job]'))s.onchange=()=>{G.slaves.find(x=>x.id==s.dataset.job).job=s.value;buildVillage();renderPeace()};
- for(const s of document.querySelectorAll('[data-dep]'))s.onchange=()=>{G.slaves.find(x=>x.id==s.dataset.dep).deploy=s.checked};
- for(const s of document.querySelectorAll('[data-fdep]'))s.onchange=()=>{G.followers.find(x=>x.id==s.dataset.fdep).deploy=s.checked};
-}
-function councilVote(){
- G.council++;const p=clamp(.35+G.enslaved*.01+G.belief/250+G.standing/300,.1,.9);
- if(Math.random()<p){G.elite=true;G.belief+=10;ev('The Council of Drakmor voted, without one raised voice, to make you an Elder. The host that preaches war chose its leader in peace.')}
- else{G.standing=clamp(G.standing-5,0,100);ev('The Council talked late into the night and did not agree. Try again next season. More captives and a fairer name would help.')}
- renderPeace();buildVillage();
-}
-function endSeason(){
- const me=C[G.country];const cnt=j=>G.slaves.filter(s=>s.job===j).length;
- const food=cnt('farm')*3+cnt('cattle'),gold=cnt('cattle')*2+cnt('market')*(G.embargo?1.5:3);
- G.food+=food;G.gold+=gold;const upk=1+G.followers.length+G.slaves.length;G.food-=upk;
- const hungry=G.food<0;if(hungry){G.food=0;G.standing-=5;ev('There was not enough food. Your slaves went hungry first.')}
- // loyalty
- const merc=G.belief/40;
- for(const s of[...G.slaves]){s.loyalty=clamp(s.loyalty+(s.job==='rest'?15:-4)+merc+(hungry?-12:2),0,100);
-  if(s.loyalty<10&&Math.random()<.6){G.slaves.splice(G.slaves.indexOf(s),1);ev(`${s.name} slipped their chains in the night and ran home to ${C[s.origin].name}.`)}}
- // trade
- const mk=cnt('market')*(G.country==='elyra'?2:-2);
- G.trade=clamp(G.trade+R(6,20)*G.tradeDir+mk+R(-4,4),-100,100);if(G.embargo>0)G.embargo--;
- // standing: does your society think you are pulling your weight?
- const expect=G.wars*2;
- if(rankPts()<expect){G.standing-=8;ev(creed()==='peace'?`Your neighbours whisper that you lack the kills a true servant of peace should have. Standing falls.`:`The Council notes you bring back few captives. Standing falls.`)}else G.standing+=3;
- if(G.standing<20&&G.slaves.length){const s=G.slaves.splice(Math.floor(Math.random()*G.slaves.length),1)[0];ev(`Your standing is so low the state confiscated ${s.name}.`)}
- // elite life
- if(G.elite&&creed()==='peace'&&Math.random()<.35){if(G.followers.length&&G.standing<70){const f=G.followers.splice(Math.floor(Math.random()*G.followers.length),1)[0];ev(`A rival Elite sent assassins. ${f.name} died protecting you. In public, the Concord spoke of harmony.`)}else ev('A rival Elite’s assassin was found in your garden. Your guards were faster this time.')}
- if(G.elite&&creed()==='war')ev('The Council met. You argued for restraint, and they listened.');
- // followers drift
- for(const f of G.followers){f.belief+=C[G.country].creed==='peace'?-f.level:f.level}
- G.standing=clamp(G.standing,0,100);G.season++;
- if(Math.abs(G.trade)>=60){G.warCalled=true;const loser=G.trade<0?C.elyra:C.drakmor;
-  G.caller=loser===me?`${me.name} is getting the worse deal on grain, and our leaders have called for war.`:`${loser.name} is getting the worse deal on grain, and their leaders have declared war on us.`;
-  ev(`War declared: the trade imbalance grew too large.`)}
- renderPeace();buildVillage();$('#peaceIn').scrollTop=0;
-}
-
-/* ---------- dialogs & title ---------- */
-function dialog(h){$('#dlgIn').innerHTML=h;$('#dlg').classList.remove('hide');const b=$('#dlgIn .btn');if(b)b.focus()}
-function closeDlg(){$('#dlg').classList.add('hide');paused=false}
-function showTitle(){mode='title';clearUnits();village.visible=false;$('#hud').classList.add('hide');$('#peace').classList.add('hide');$('#title').classList.remove('hide')}
-for(const s of document.querySelectorAll('.side')){const go=()=>{newGame(s.dataset.c);$('#title').classList.add('hide');showPeace()};s.onclick=go;s.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}}
-
-/* ---------- loop ---------- */
-const camGoal=new THREE.Vector3(0,0,20),camAt=new THREE.Vector3(0,0,20);let last=performance.now(),orbit=0;
-function frame(now){
- const dt=Math.min(.05,(now-last)/1000);last=now;
- if(mode==='battle'&&!paused)updateBattle(dt);
- if(mode==='battle'){camAt.lerp(camGoal,.1);const zf=zoom*(camera.aspect<1?1.35:1);camera.position.set(camAt.x,21*zf,camAt.z+19*zf);camera.lookAt(camAt.x,0,camAt.z-2)}
- else{orbit+=dt*.08;const cx=0,cz=mode==='title'?0:26;camera.position.set(cx+Math.sin(orbit)*30,mode==='title'?26:18,cz+Math.cos(orbit)*30);camera.lookAt(cx,0,cz)}
- banners.forEach((b,i)=>b.rotation.y=Math.sin(now/600+i)*.25);
- updFx(dt);renderer.render(scene,camera);requestAnimationFrame(frame);
-}
+/* ================= LOOP ================= */
+const camAt=new V3(0,0,10);let last=performance.now(),orbit=0,hudT=0;
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+ const dlgOpen=!$('#dlg').classList.contains('hide');
+ if(mode==='village'){if(!dlgOpen)updVillage(dt);camAt.lerp(vp.pos,.08);const zf=zoom*(camera.aspect<1?1.45:1);camera.position.set(camAt.x,19*zf,camAt.z+20*zf);camera.lookAt(camAt.x,0,camAt.z-2);
+  hudT-=dt;if(hudT<0){hudT=.5;const g=$('#goldN');if(g)g.textContent=Math.floor(G.gold);updTags()}}
+ else if(mode==='battle'){updBattle(dt);
+  if(phase==='deploy'){camAt.lerp(new V3(0,0,6),.06);const zf=camera.aspect<1?1.6:1;camera.position.set(camAt.x,36*zf,camAt.z+36*zf);camera.lookAt(camAt.x,0,camAt.z-1)}
+  else{camAt.lerp(player.pos,.1);const zf=zoom*(camera.aspect<1?1.45:1);camera.position.set(camAt.x,19*zf,camAt.z+18*zf);camera.lookAt(camAt.x,0,camAt.z-2)}}
+ else{orbit+=dt*.06;camera.position.set(Math.sin(orbit)*36,24,-6+Math.cos(orbit)*36);camera.lookAt(0,0,-6)}
+ if(fire)fire.scale.set(1+Math.sin(now/90)*.1,1+Math.sin(now/70)*.2,1);
+ flags.forEach((f,i)=>f.rotation.y=Math.sin(now/500+i)*.25);
+ updAnchors(dt);renderer.render(scene,camera);requestAnimationFrame(frame)}
+newGame('elyra');buildVillage();G=null;setMode('title');
 requestAnimationFrame(frame);
 }
 </script>
