@@ -70,7 +70,7 @@ export async function askClaude(ctx) {
   const prompt = buildPrompt(ctx);
   if (sample) {
     try {
-      const parsed = await sample.json(SYSTEM + '\n\n' + prompt);
+      const parsed = await sample.json(SYSTEM + '\n\n' + prompt, { cache: false });
       return normalize(parsed);
     } catch (err) {
       if (!['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled', 'capability_removed'].includes(err?.code)) throw new Error(err?.message || 'Claude could not answer');
